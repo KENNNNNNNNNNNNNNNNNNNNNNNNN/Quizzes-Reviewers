@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Design Reviewer — Corkboard Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cork:#2b2420;
+    --cork-2:#372e28;
+    --cork-dark:#1d1815;
+    --paper:#fbf7ee;
+    --paper-2:#f4eddc;
+    --ink:#2a2420;
+    --ink-soft:#6b5f52;
+    --line:#e4d9c2;
+
+    --mc:#f0bd3e;      --mc-dark:#a97b17;    --mc-tint:#fdf1cf;
+    --tf:#7cb875;      --tf-dark:#3c7539;    --tf-tint:#e8f4e4;
+    --id:#5b9bd5;      --id-dark:#2f628f;    --id-tint:#e5f0fa;
+    --enum:#e07fa8;    --enum-dark:#a94a72;  --enum-tint:#fbe7ee;
+
+    --correct:#3f9d5c;
+    --incorrect:#d8483f;
+    --partial:#dd9a2b;
+    --shadow: 0 10px 24px -12px rgba(20,14,8,.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.035) 0, transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,0.03) 0, transparent 45%),
+      repeating-radial-gradient(circle at 0 0, rgba(0,0,0,0.10) 0, rgba(0,0,0,0.10) 1px, transparent 1px, transparent 14px),
+      linear-gradient(160deg, var(--cork-2), var(--cork));
+    min-height:100vh;
+  }
+
+  ::selection{ background:var(--mc); color:var(--ink); }
+
+  /* ---------- Header ---------- */
+  .masthead{
+    padding:28px 32px 18px;
+    text-align:left;
+    border-bottom:3px dashed rgba(251,247,238,0.18);
+  }
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:#e3c98a;
+    font-weight:600;
+  }
+  .masthead h1{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    color:var(--paper);
+    font-size:clamp(28px,4vw,42px);
+    margin:4px 0 6px;
+    text-shadow:0 2px 0 rgba(0,0,0,.3);
+  }
+  .masthead p{
+    margin:0;
+    color:#cfc3af;
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.5;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:flex;
+    align-items:flex-start;
+    gap:22px;
+    padding:22px 26px 60px;
+    max-width:1280px;
+    margin:0 auto;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:sticky;
+    top:20px;
+    width:270px;
+    flex:0 0 270px;
+    background:linear-gradient(180deg,#241e19,#1a1512);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    max-height:calc(100vh - 40px);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .sidebar-section-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#a3937c;
+    margin:2px 2px 6px;
+  }
+
+  .module-tabs{ display:flex; flex-direction:column; gap:8px; }
+  .module-tab{
+    all:unset;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:10px 12px;
+    border-radius:8px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.07);
+    transition:.15s ease;
+  }
+  .module-tab:hover{ background:rgba(255,255,255,.07); }
+  .module-tab .mt-title{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    color:var(--paper);
+    font-size:15.5px;
+  }
+  .module-tab .mt-sub{
+    color:#a3937c;
+    font-size:11px;
+  }
+  .module-tab.active{
+    background:linear-gradient(135deg,var(--mc-tint),#fff);
+    border-color:transparent;
+  }
+  .module-tab.active .mt-title{ color:var(--ink); }
+  .module-tab.active .mt-sub{ color:var(--ink-soft); }
+  .module-tab .mt-progress{
+    margin-top:4px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:#b7a88f;
+  }
+  .module-tab.active .mt-progress{ color:var(--mc-dark); }
+
+  .tool-row{ display:flex; flex-direction:column; gap:8px; }
+  .tool-btn{
+    all:unset;
+    cursor:pointer;
+    text-align:center;
+    padding:10px 10px;
+    border-radius:9px;
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.01em;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .tool-btn:active{ transform:scale(.97); }
+  #shuffleBtn{
+    background:linear-gradient(135deg,#4a4038,#332b25);
+    color:var(--paper);
+    border:1px solid rgba(255,255,255,.1);
+  }
+  #shuffleBtn:hover{ box-shadow:0 0 0 3px rgba(255,255,255,.06); }
+  #checkBtn{
+    background:linear-gradient(135deg,#e8a53a,#c9821e);
+    color:#2a1c05;
+    border:1px solid rgba(0,0,0,.08);
+  }
+  #checkBtn:hover{ box-shadow:0 0 0 3px rgba(232,165,58,.25); }
+
+  .navigator{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:6px;
+    overflow-y:auto;
+    padding-right:2px;
+  }
+  .nav-tile{
+    all:unset;
+    cursor:pointer;
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:12px;
+    border-radius:6px;
+    background:rgba(255,255,255,.06);
+    color:#d8cbb5;
+    border:1px solid rgba(255,255,255,.08);
+    transition:.12s ease;
+  }
+  .nav-tile:hover{ background:rgba(255,255,255,.14); }
+  .nav-tile.correct{ background:var(--correct); color:#fff; border-color:transparent; }
+  .nav-tile.incorrect{ background:var(--incorrect); color:#fff; border-color:transparent; }
+  .nav-tile.partial{ background:var(--partial); color:#2a1c05; border-color:transparent; }
+  .nav-tile.answered-dot{ box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+
+  .score-pin{
+    margin-top:auto;
+    padding-top:10px;
+    border-top:1px dashed rgba(255,255,255,.14);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:#c9bba3;
+    min-height:20px;
+  }
+  .score-pin .dots{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .score-pin .dot{ width:9px; height:9px; border-radius:50%; background:var(--correct); }
+  .score-pin .dot.half{ background:linear-gradient(90deg,var(--correct) 50%, var(--incorrect) 50%); }
+  .score-pin .dot.empty{ background:rgba(255,255,255,.12); }
+  .score-pin strong{ color:var(--paper); font-size:15px; }
+
+  /* ---------- Content ---------- */
+  .content{ flex:1 1 auto; min-width:0; }
+
+  .banner{
+    background:linear-gradient(135deg,#c9482e,#a5341f);
+    color:#fff;
+    font-weight:600;
+    font-size:14px;
+    padding:12px 18px;
+    border-radius:10px;
+    margin-bottom:18px;
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .banner.hidden{ display:none; }
+
+  .module-title{
+    font-family:'Kalam',cursive;
+    color:var(--paper);
+    font-size:clamp(24px,3vw,32px);
+    margin:6px 0 2px;
+  }
+  .module-sub{ color:#c9bba3; margin:0 0 22px; font-size:14px; max-width:680px; line-height:1.5; }
+
+  .group-divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:34px 0 16px;
+  }
+  .group-divider:first-of-type{ margin-top:6px; }
+  .group-divider .tape{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    font-size:15px;
+    padding:6px 16px;
+    border-radius:3px;
+    color:#2a1c05;
+    transform:rotate(-1deg);
+    box-shadow:0 3px 6px rgba(0,0,0,.25);
+    white-space:nowrap;
+  }
+  .group-divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 6px, transparent 6px 12px);
+  }
+  .group-divider.mc .tape{ background:var(--mc); }
+  .group-divider.tf .tape{ background:var(--tf); }
+  .group-divider.id .tape{ background:var(--id); }
+  .group-divider.enum .tape{ background:var(--enum); }
+
+  .item-card{
+    position:relative;
+    background:var(--paper);
+    border-radius:10px;
+    padding:18px 20px 16px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+    border-left:6px solid var(--line);
+    scroll-margin-top:24px;
+  }
+  .item-card.mc{ border-left-color:var(--mc); }
+  .item-card.tf{ border-left-color:var(--tf); }
+  .item-card.id{ border-left-color:var(--id); }
+  .item-card.enum{ border-left-color:var(--enum); }
+
+  .item-card.correct{ box-shadow:0 0 0 2px var(--correct), var(--shadow); }
+  .item-card.incorrect{ box-shadow:0 0 0 2px var(--incorrect), var(--shadow); }
+  .item-card.partial{ box-shadow:0 0 0 2px var(--partial), var(--shadow); }
+
+  .item-card.flash{ animation:flash .9s ease; }
+  @keyframes flash{
+    0%{ box-shadow:0 0 0 4px rgba(232,165,58,.7), var(--shadow); }
+    100%{ box-shadow:var(--shadow); }
+  }
+
+  .item-head{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .pin{
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12px;
+    background:var(--paper-2); color:var(--ink-soft);
+    border:1px solid var(--line);
+    flex:0 0 auto;
+  }
+  .item-card.mc .pin{ background:var(--mc-tint); color:var(--mc-dark); }
+  .item-card.tf .pin{ background:var(--tf-tint); color:var(--tf-dark); }
+  .item-card.id .pin{ background:var(--id-tint); color:var(--id-dark); }
+  .item-card.enum .pin{ background:var(--enum-tint); color:var(--enum-dark); }
+  .item-card.correct .pin{ background:var(--correct); color:#fff; }
+  .item-card.incorrect .pin{ background:var(--incorrect); color:#fff; }
+  .item-card.partial .pin{ background:var(--partial); color:#2a1c05; }
+
+  .type-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink-soft);
+  }
+
+  .prompt{ font-size:15.5px; line-height:1.5; margin:0 0 12px; font-weight:600; }
+
+  .options{ display:flex; flex-direction:column; gap:8px; }
+  .option{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    transition:.12s ease;
+    background:#fff;
+  }
+  .option:hover{ border-color:var(--ink-soft); }
+  .option input{ accent-color: var(--ink); width:15px; height:15px; flex:0 0 auto; }
+  .option.picked{ border-color:var(--ink); background:var(--paper-2); }
+  .item-card.correct .option.right-answer{ border-color:var(--correct); background:var(--tf-tint); font-weight:700; }
+  .item-card.incorrect .option.right-answer{ border-color:var(--correct); background:var(--tf-tint); font-weight:700; }
+  .item-card.incorrect .option.picked:not(.right-answer){ border-color:var(--incorrect); background:var(--enum-tint); }
+
+  .tf-options{ display:flex; gap:10px; }
+  .tf-options .option{ flex:1; justify-content:center; font-weight:700; }
+
+  .text-input{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:14px;
+    font-family:'Inter',sans-serif;
+    background:#fff;
+    color:var(--ink);
+  }
+  .text-input:focus{ outline:none; border-color:var(--ink); }
+  .item-card.correct .text-input{ border-color:var(--correct); background:var(--tf-tint); }
+  .item-card.incorrect .text-input{ border-color:var(--incorrect); background:var(--enum-tint); }
+  .item-card.partial .text-input.wrong-one{ border-color:var(--partial); background:#fdf1da; }
+  .item-card.partial .text-input.right-one{ border-color:var(--correct); background:var(--tf-tint); }
+
+  .enum-inputs{ display:flex; flex-direction:column; gap:8px; }
+  .enum-row{ display:flex; align-items:center; gap:8px; }
+  .enum-row .idx{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); width:16px; flex:0 0 auto; }
+
+  .feedback{
+    margin-top:10px;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    display:none;
+    border-top:1px dashed var(--line);
+    padding-top:10px;
+  }
+  .feedback .verdict{ font-weight:700; display:block; margin-bottom:3px; }
+  .item-card.correct .feedback{ display:block; }
+  .item-card.incorrect .feedback{ display:block; }
+  .item-card.partial .feedback{ display:block; }
+  .item-card.correct .feedback .verdict{ color:var(--correct); }
+  .item-card.incorrect .feedback .verdict{ color:var(--incorrect); }
+  .item-card.partial .feedback .verdict{ color:var(--partial); }
+
+  footer.foot{
+    text-align:center;
+    color:#8a7c68;
+    font-size:12px;
+    padding:20px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (max-width: 880px){
+    .layout{ flex-direction:column; padding:14px; }
+    .sidebar{
+      position:sticky;
+      top:0;
+      width:100%;
+      flex:none;
+      max-height:none;
+      z-index:20;
+    }
+    .navigator{ grid-template-columns:repeat(8,1fr); max-height:120px; }
+    .module-tabs{ flex-direction:row; }
+    .module-tab{ flex:1; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="eyebrow">CPE — User Experience Design</div>
+    <h1>The UX Reviewer Corkboard</h1>
+    <p>A sticky-note-style review of Weeks 1–3: design foundations, personas &amp; prototyping, and multidevice design &amp; ideation. Answer every item on a module's board, then pin your results with Check All Answers.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-section-label">Modules</div>
+        <div class="module-tabs" id="moduleTabs"></div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-label">Board Tools</div>
+        <div class="tool-row">
+          <button class="tool-btn" id="shuffleBtn">🔀 Shuffle Questions</button>
+          <button class="tool-btn" id="checkBtn">📌 Check All Answers</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px; min-height:0;">
+        <div class="sidebar-section-label">Item Navigator</div>
+        <div class="navigator" id="navigator"></div>
+      </div>
+
+      <div class="score-pin" id="scorePin">Answer everything, then check the board.</div>
+    </aside>
+
+    <main class="content">
+      <div class="banner hidden" id="banner"></div>
+      <div id="moduleContent"></div>
+    </main>
+  </div>
+
+  <footer class="foot">Built as a study aid — grading for identification &amp; enumeration is wording-flexible, not case-sensitive.</footer>
+
+<script>
+/* =========================================================
+   QUIZ DATA
+   ========================================================= */
+const quizData = [
+  {
+    title: "Module 1 — Design Overview &amp; Analyzing User Data",
+    subtitle: "Week 1, Parts 1–2: what design is, the design process, understanding users, and building an experience map.",
+    groups: {
+      mc: [
+        {
+          prompt: "According to Steve Jobs, design is really about:",
+          options: ["How something looks", "How something works", "Both how it looks and how it works", "How well it markets itself"],
+          answerIndex: 2,
+          explain: "Jobs argued design isn't just \"veneer\" — the overview frames it as encompassing both functionality (how it works) and appearance/feel."
+        },
+        {
+          prompt: "Who is credited with saying, \"Design is as much a matter of finding problems as it is solving them\"?",
+          options: ["Steve Jobs", "Charles Eames", "Buckminster Fuller", "Bryan Lawson"],
+          answerIndex: 3,
+          explain: "This is Bryan Lawson's view, from How Designers Think."
+        },
+        {
+          prompt: "In the core design process loop, which step comes right after \"Generate possible solutions\"?",
+          options: ["Understand the problem", "Analyze and select", "Embody solutions", "Assess"],
+          answerIndex: 1,
+          explain: "The order is: Understand → Generate → Analyze and select → Embody → Assess → Repeat."
+        },
+        {
+          prompt: "Which of these is NOT one of the four categories used when moving observations onto sticky notes?",
+          options: ["Direct Quotes", "User Goals", "Design Specifications", "Pain Points"],
+          answerIndex: 2,
+          explain: "The four categories are Direct Quotes, User Goals, User Actions, and Pain Points — \"Design Specifications\" isn't one of them."
+        },
+        {
+          prompt: "What technique is used to prioritize issues on the experience map when gathering pain points?",
+          options: ["Dot voting", "Card sorting", "A/B testing", "Heuristic evaluation"],
+          answerIndex: 0,
+          explain: "Each team member gets a handful of sticky dots to place on the issues they think matter most, and the tally sets priority."
+        }
+      ],
+      tf: [
+        { prompt: "Buckminster Fuller believed that if a solution isn't beautiful, it's probably wrong.", answer: true, explain: "\"...if the solution isn't beautiful, I know it is wrong\" — Fuller." },
+        { prompt: "Observation bias occurs when the data collected accurately matches the real world.", answer: false, explain: "That description is Data Validity. Observation bias is when the observer's own interpretation is placed on the activity being watched." },
+        { prompt: "On an experience map, tasks that happen early in the process go on the right side of the paper.", answer: false, explain: "Early tasks go on the left; later tasks go on the right." },
+        { prompt: "It's considered normal to pay people for their time when observing them.", answer: true, explain: "The notes explicitly say it's normal to pay people for their time." },
+        { prompt: "Interviewing users is considered more beneficial than watching their actual behavior.", answer: false, explain: "The reverse is emphasized: watching behavior teaches you more than asking people to describe it." }
+      ],
+      id: [
+        { prompt: "What term describes depicting a user's path through a task, highlighting the order of actions and the pain points along the way?", accepted: ["experience map"], explain: "Experience Map." },
+        { prompt: "What is the measure of how well the information you've collected matches the real world called?", accepted: ["data validity"], explain: "Data Validity." },
+        { prompt: "What do we call it when an observer places their own interpretation on the activity they're watching?", accepted: ["observation bias"], explain: "Observation Bias." },
+        { prompt: "Charles Eames defined design as a plan for arranging elements to best accomplish a particular ______.", accepted: ["purpose"], explain: "Purpose." }
+      ],
+      enum: [
+        {
+          prompt: "Enumerate the 6 steps in the core design process loop.",
+          accepted: [
+            ["understand the problem","understand problem","study users tasks and context"],
+            ["generate possible solutions","generate solutions","sketch storyboard wireframe"],
+            ["analyze and select","analyze select","apply ux criteria"],
+            ["embody solutions","embody","build prototype"],
+            ["assess","apply ux research methods to find new problems"],
+            ["repeat","and repeat"]
+          ],
+          explain: "Understand the problem → Generate possible solutions → Analyze and select → Embody solutions → Assess → Repeat."
+        },
+        {
+          prompt: "Enumerate the four categories that observation sticky notes fall into.",
+          accepted: [
+            ["direct quotes","quotes"],
+            ["user goals","goals"],
+            ["user actions","actions"],
+            ["pain points","pain point"]
+          ],
+          explain: "Direct Quotes, User Goals, User Actions, Pain Points."
+        },
+        {
+          prompt: "Enumerate the 5 recommended DOs during a user observation.",
+          accepted: [
+            ["write down what people say and do","write down what people say","note what people say and do"],
+            ["take photos of the environment","take photos","photograph the environment"],
+            ["engage with people","engage with participants"],
+            ["ask open-ended questions","open ended questions","ask open questions"],
+            ["ask for examples","ask examples"]
+          ],
+          explain: "Write down what people say and do; take photos of the environment; engage with people; ask open-ended questions; ask for examples."
+        }
+      ]
+    }
+  },
+  {
+    title: "Module 2 — Personas &amp; Prototyping",
+    subtitle: "Week 2, Parts 1–2: building effective personas, and the fidelity levels used when prototyping.",
+    groups: {
+      mc: [
+        {
+          prompt: "Which of the following is one of the three types of prototyping mentioned?",
+          options: ["Sketch", "Blueprint", "Storyboard", "Render"],
+          answerIndex: 0,
+          explain: "The three types are Sketch, Wireframe, and Mockup."
+        },
+        {
+          prompt: "Which fidelity level is best for scenarios where you want specific feedback on colors, fonts, and text labels?",
+          options: ["Low fidelity", "Medium fidelity", "High fidelity", "Zero fidelity"],
+          answerIndex: 2,
+          explain: "High fidelity prototypes are used when you have a solid idea of the interface and want interface-level feedback."
+        },
+        {
+          prompt: "In the Discovery/Empathy stage of the design process, what fidelity is typically used?",
+          options: ["High fidelity", "Medium fidelity", "Low fidelity, sketches", "Interactive wireframes"],
+          answerIndex: 2,
+          explain: "Discovery/Empathy maps to Low Fidelity, Sketches on the fidelity diagram."
+        },
+        {
+          prompt: "Which of the following is NOT one of the elements to consider when creating personas?",
+          options: ["Goals", "Mental Models", "Market Segment Size", "Pain Points"],
+          answerIndex: 2,
+          explain: "Personas are explicitly said NOT to be market segments — that's a distinct, excluded concept."
+        },
+        {
+          prompt: "What's the key difference between a persona and a prototype?",
+          options: [
+            "A persona represents someone's character, while a prototype is a design/model of the solution",
+            "They mean the same thing",
+            "A persona is a coding artifact",
+            "A prototype represents a user's character"
+          ],
+          answerIndex: 0,
+          explain: "Persona ≠ Prototype: personas represent a person's character; prototypes are a model of the application/solution."
+        }
+      ],
+      tf: [
+        { prompt: "Personas are archetypes that represent groups of real users with similar attributes.", answer: true, explain: "That's the definition given for personas." },
+        { prompt: "Personas are meant to represent the \"average user.\"", answer: false, explain: "The notes explicitly list \"Average Users\" as something personas are NOT." },
+        { prompt: "Interactivity is any behavior that changes the state of the design or flow based on a user's interaction.", answer: true, explain: "That's the definition of interactivity given in the prototyping section." },
+        { prompt: "Medium fidelity prototypes are always fully complete and need no further feedback.", answer: false, explain: "Medium fidelity can have incomplete flows because more input/feedback is still wanted." },
+        { prompt: "Sketches, wireframes, and mockups fully represent the interaction design all by themselves.", answer: false, explain: "They're static representations — interactivity or annotations must be added to show how the design behaves." }
+      ],
+      id: [
+        { prompt: "What term refers to an early working model of a design, used to gain feedback and rapidly experiment with ideas?", accepted: ["prototype"], explain: "Prototype." },
+        { prompt: "What term refers to the degree of completeness of a design's interface, interactivity, and flows?", accepted: ["fidelity"], explain: "Fidelity." },
+        { prompt: "What do we call an archetype representing a group of real users with shared attributes, used to help a team understand and relate to users?", accepted: ["persona"], explain: "Persona." },
+        { prompt: "In the persona example, Matthew Johnson is a Senior Manager Gatekeeper for which organization?", accepted: ["usda","u s d a","united states department of agriculture"], explain: "USDA." }
+      ],
+      enum: [
+        {
+          prompt: "Enumerate the 3 types of prototyping.",
+          accepted: [ ["sketch"], ["wireframe"], ["mockup"] ],
+          explain: "Sketch, Wireframe, Mockup."
+        },
+        {
+          prompt: "Enumerate the 4 stages shown in the \"Prototyping in the Design Process\" diagram.",
+          accepted: [
+            ["discovery/empathy","discovery empathy","discovery"],
+            ["ideation"],
+            ["design"],
+            ["delivery"]
+          ],
+          explain: "Discovery/Empathy, Ideation, Design, Delivery."
+        },
+        {
+          prompt: "Enumerate the 8 elements of a persona.",
+          accepted: [
+            ["archetype"],
+            ["fictional name","name"],
+            ["job titles and responsibilities","job title and responsibilities","job titles","responsibilities"],
+            ["demographics"],
+            ["goals and tasks/bio","goals and tasks","goals tasks bio","bio"],
+            ["physical, social and technological environments","physical social and technological environments","environment"],
+            ["quote"],
+            ["photo","picture","image"]
+          ],
+          explain: "Archetype, Fictional name, Job titles and responsibilities, Demographics, Goals and tasks/Bio, Physical/social/technological environments, Quote, Photo."
+        }
+      ]
+    }
+  },
+  {
+    title: "Module 3 — Multidevice Design &amp; Ideation",
+    subtitle: "Week 3, Parts 1–2: designing across devices, accessibility &amp; security, and how ideation and design thinking generate better solutions.",
+    groups: {
+      mc: [
+        {
+          prompt: "Which approach starts with designing the mobile version of a product first, then scales up?",
+          options: ["Responsive Design", "Mobile-First Design", "Adaptive Design", "Progressive Enhancement"],
+          answerIndex: 1,
+          explain: "Mobile-First Design starts small-screen-first, then scales up for larger screens."
+        },
+        {
+          prompt: "Which framework focuses on making content perceivable, operable, understandable, and robust for users with disabilities?",
+          options: ["MWBP", "UIDP", "WCAG", "ISO 9001"],
+          answerIndex: 2,
+          explain: "The Web Content Accessibility Guidelines (WCAG) use exactly that POUR framing."
+        },
+        {
+          prompt: "Per the usability-security tradeoff, what usually happens when an interface is made easier to use?",
+          options: ["It becomes more secure", "It's often viewed as less secure", "Security and usability always rise together", "There's no relationship at all"],
+          answerIndex: 1,
+          explain: "The tradeoff states: easier to use → often viewed as less secure, and vice versa."
+        },
+        {
+          prompt: "In Design Thinking, which phase analyzes Empathize-phase information to form a solid problem statement?",
+          options: ["Ideate", "Prototype", "Define", "Test"],
+          answerIndex: 2,
+          explain: "Define is where insights from Empathize become a human-centric problem statement."
+        },
+        {
+          prompt: "What analogy describes how ideation keeps a team from settling on a suboptimal design too early?",
+          options: ["The local maximum trap", "The rabbit hole", "The blank canvas", "The iceberg model"],
+          answerIndex: 0,
+          explain: "The local maximum trap compares design exploration to climbing hills without knowing how tall each one is until you've explored several."
+        },
+        {
+          prompt: "Per the observation guidelines, how many site visits should a team arrange in total, at minimum?",
+          options: ["Three", "Five", "Ten", "One per team member"],
+          answerIndex: 1,
+          explain: "At least three visits per target user type, and at least five visits in total."
+        }
+      ],
+      tf: [
+        { prompt: "Right-to-Left scripts, like Arabic and Hebrew, are an example of structural adaptation considered in localization.", answer: true, explain: "Localization includes adapting interfaces to native language structure, including LTR vs. RTL." },
+        { prompt: "Video recording is recommended as the best way to capture user observations.", answer: false, explain: "Video recording is discouraged — it changes how users react and can make the observer lazy." },
+        { prompt: "Design Thinking is linear, and each phase must fully finish before you can return to an earlier one.", answer: false, explain: "Design Thinking is iterative and non-linear; going back a phase isn't a failure." },
+        { prompt: "During an observation, note-takers should write down solutions or bug fixes as soon as they think of them.", answer: false, explain: "The guidelines explicitly say don't write down solutions or bug fixes — that means you're distracted." },
+        { prompt: "Localization goes beyond simple translation of language and currency to include cultural changes.", answer: true, explain: "Localization's goal is a relevant, relatable experience — more than just translated text." },
+        { prompt: "Two or three team members per site visit is recommended, since more than three tends to feel crowded.", answer: true, explain: "The guidelines recommend 2–3 people per visit for safety, navigation, and note-taking, without crowding the space." }
+      ],
+      id: [
+        { prompt: "What term describes adapting a product for specific markets, going beyond translation to include cultural changes?", accepted: ["localization"], explain: "Localization." },
+        { prompt: "What term describes widening the set of potential ideas a team can draw from to improve an interface?", accepted: ["ideation"], explain: "Ideation." },
+        { prompt: "What term/analogy describes getting stuck on a suboptimal design because you stopped exploring alternatives too soon?", accepted: ["local maximum trap","local maximum"], explain: "The Local Maximum Trap." },
+        { prompt: "Which accessibility guideline set focuses on content being suitable, navigable, adaptable, and reliable specifically for mobile users?", accepted: ["mobile web best practices","mwbp"], explain: "Mobile Web Best Practices (MWBP)." }
+      ],
+      enum: [
+        {
+          prompt: "Enumerate the 5 phases of Design Thinking.",
+          accepted: [ ["empathize"], ["define"], ["ideate"], ["prototype"], ["test"] ],
+          explain: "Empathize, Define, Ideate, Prototype, Test."
+        },
+        {
+          prompt: "Enumerate the 9 key considerations in multidevice design.",
+          accepted: [
+            ["understanding your users and their devices","understanding users and their devices","understand your users and their devices"],
+            ["responsive design"],
+            ["mobile-first design","mobile first design"],
+            ["designing for touchscreens","touchscreens","designing for touch screens"],
+            ["testing across devices","testing devices"],
+            ["accessibility"],
+            ["localization"],
+            ["performance"],
+            ["security"]
+          ],
+          explain: "Understanding Your Users and Their Devices, Responsive Design, Mobile-First Design, Designing for Touchscreens, Testing Across Devices, Accessibility, Localization, Performance, Security."
+        },
+        {
+          prompt: "Enumerate the 3 tools recommended for a site visit observation.",
+          accepted: [ ["notebook"], ["pen"], ["duct tape","roll of duct tape","tape"] ],
+          explain: "A notebook, a pen, and a roll of duct tape (a reminder to keep your own mouth shut and stay an observer)."
+        }
+      ]
+    }
+  }
+];
+
+/* =========================================================
+   HELPERS: normalization + flexible matching
+   ========================================================= */
+function normalize(str){
+  return (str || "").toLowerCase().trim().replace(/[^\w\s]/g,"").replace(/\s+/g," ");
+}
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(m===0) return n;
+  if(n===0) return m;
+  const dp = Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++){
+    for(let j=1;j<=n;j++){
+      dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1] : 1+Math.min(dp[i-1][j-1],dp[i-1][j],dp[i][j-1]);
+    }
+  }
+  return dp[m][n];
+}
+function isMatch(userText, acceptedVariants){
+  const u = normalize(userText);
+  if(!u) return false;
+  for(const variant of acceptedVariants){
+    const a = normalize(variant);
+    if(u===a) return true;
+    if(u.length>=4 && a.length>=4 && (u.includes(a) || a.includes(u))) return true;
+    const dist = levenshtein(u,a);
+    if(dist <= Math.max(1, Math.floor(a.length*0.18))) return true;
+  }
+  return false;
+}
+function bipartiteMatchCount(userArr, acceptedArrOfArr){
+  const used = new Array(acceptedArrOfArr.length).fill(false);
+  let matches = 0;
+  userArr.forEach(u=>{
+    if(!u || !u.trim()) return;
+    for(let i=0;i<acceptedArrOfArr.length;i++){
+      if(!used[i] && isMatch(u, acceptedArrOfArr[i])){ used[i]=true; matches++; break; }
+    }
+  });
+  return matches;
+}
+function shuffleArr(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* =========================================================
+   STATE SETUP
+   ========================================================= */
+const GROUP_ORDER = [
+  {key:'mc', label:'Multiple Choice', icon:'✎'},
+  {key:'tf', label:'True or False', icon:'⚖'},
+  {key:'id', label:'Identification', icon:'🔍'},
+  {key:'enum', label:'Enumeration', icon:'📋'}
+];
+
+quizData.forEach((mod, mIdx)=>{
+  mod.checked = false;
+  GROUP_ORDER.forEach(gd=>{
+    (mod.groups[gd.key] || []).forEach((it, iIdx)=>{
+      it.id = "m"+mIdx+"-"+gd.key+"-"+iIdx;
+      it.type = gd.key;
+      it.status = null; // null | 'correct' | 'incorrect' | 'partial'
+      if(it.type==='enum'){
+        it.userAnswer = new Array(it.accepted.length).fill("");
+      } else {
+        it.userAnswer = undefined;
+      }
+    });
+  });
+});
+
+let currentModule = 0;
+
+/* =========================================================
+   RENDERING
+   ========================================================= */
+const moduleTabsEl = document.getElementById('moduleTabs');
+const contentEl = document.getElementById('moduleContent');
+const navigatorEl = document.getElementById('navigator');
+const bannerEl = document.getElementById('banner');
+const scorePinEl = document.getElementById('scorePin');
+const checkBtn = document.getElementById('checkBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+
+function moduleTotals(mod){
+  let total=0, answered=0;
+  GROUP_ORDER.forEach(gd=>{
+    (mod.groups[gd.key]||[]).forEach(it=>{
+      total++;
+      if(isAnswered(it)) answered++;
+    });
+  });
+  return {total, answered};
+}
+
+function renderTabs(){
+  moduleTabsEl.innerHTML = "";
+  quizData.forEach((mod, i)=>{
+    const {total, answered} = moduleTotals(mod);
+    const btn = document.createElement('button');
+    btn.className = 'module-tab' + (i===currentModule ? ' active' : '');
+    btn.innerHTML = `
+      <span class="mt-title">Week ${i+1}</span>
+      <span class="mt-sub">${mod.title.split('—')[1] ? mod.title.split('—')[1].trim() : ''}</span>
+      <span class="mt-progress">${mod.checked ? 'Checked ✓' : answered+'/'+total+' answered'}</span>
+    `;
+    btn.addEventListener('click', ()=>{
+      currentModule = i;
+      renderAll();
+    });
+    moduleTabsEl.appendChild(btn);
+  });
+}
+
+function itemsInOrder(mod){
+  let list = [];
+  GROUP_ORDER.forEach(gd=>{
+    (mod.groups[gd.key]||[]).forEach(it=> list.push(it));
+  });
+  return list;
+}
+
+function renderModule(){
+  const mod = quizData[currentModule];
+  let html = `<h2 class="module-title">${mod.title}</h2><p class="module-sub">${mod.subtitle}</p>`;
+  let counter = 0;
+
+  GROUP_ORDER.forEach(gd=>{
+    const items = mod.groups[gd.key] || [];
+    if(!items.length) return;
+    html += `<div class="group-divider ${gd.key}"><span class="tape">${gd.icon} ${gd.label}</span></div>`;
+    items.forEach(it=>{
+      counter++;
+      html += renderItemCard(it, counter);
+    });
+  });
+
+  contentEl.innerHTML = html;
+  attachItemHandlers();
+  applyAllStatuses();
+}
+
+function renderItemCard(it, num){
+  const statusClass = it.status ? ` ${it.status}` : '';
+  let body = "";
+
+  if(it.type === 'mc'){
+    body = `<div class="options">` + it.options.map((opt,idx)=>`
+      <label class="option" data-idx="${idx}">
+        <input type="radio" name="${it.id}" value="${idx}" ${it.userAnswer===idx?'checked':''}>
+        <span>${opt}</span>
+      </label>`).join('') + `</div>`;
+  } else if(it.type === 'tf'){
+    body = `<div class="options tf-options">
+      <label class="option" data-idx="1"><input type="radio" name="${it.id}" value="true" ${it.userAnswer===true?'checked':''}><span>True</span></label>
+      <label class="option" data-idx="0"><input type="radio" name="${it.id}" value="false" ${it.userAnswer===false?'checked':''}><span>False</span></label>
+    </div>`;
+  } else if(it.type === 'id'){
+    body = `<input type="text" class="text-input" id="input-${it.id}" placeholder="Type your answer..." value="${it.userAnswer ? escapeHtml(it.userAnswer) : ''}">`;
+  } else if(it.type === 'enum'){
+    body = `<div class="enum-inputs">` + it.accepted.map((_,idx)=>`
+      <div class="enum-row">
+        <span class="idx">${idx+1}.</span>
+        <input type="text" class="text-input enum-input" data-idx="${idx}" id="input-${it.id}-${idx}" placeholder="Item ${idx+1}" value="${it.userAnswer[idx] ? escapeHtml(it.userAnswer[idx]) : ''}">
+      </div>`).join('') + `</div>`;
+  }
+
+  let feedback = "";
+  if(it.status){
+    let verdictText = it.status==='correct' ? "Correct!" : it.status==='partial' ? "Partially correct." : "Not quite.";
+    let detail = "";
+    if(it.type==='mc') detail = `Correct answer: <strong>${it.options[it.answerIndex]}</strong>. ${it.explain||""}`;
+    if(it.type==='tf') detail = `Correct answer: <strong>${it.answer ? 'True' : 'False'}</strong>. ${it.explain||""}`;
+    if(it.type==='id') detail = `Expected: <strong>${capitalize(it.accepted[0])}</strong>. ${it.explain||""}`;
+    if(it.type==='enum') detail = `Expected items: <strong>${it.accepted.map(a=>capitalize(a[0])).join(', ')}</strong>. ${it.explain||""}`;
+    feedback = `<div class="feedback"><span class="verdict">${verdictText}</span>${detail}</div>`;
+  }
+
+  return `<div class="item-card ${it.type}${statusClass}" id="item-${it.id}" data-id="${it.id}">
+    <div class="item-head">
+      <span class="pin">${num}</span>
+      <span class="type-badge">${labelForType(it.type)}</span>
+    </div>
+    <p class="prompt">${it.prompt}</p>
+    ${body}
+    ${feedback}
+  </div>`;
+}
+
+function labelForType(t){
+  return t==='mc' ? 'Multiple Choice' : t==='tf' ? 'True or False' : t==='id' ? 'Identification' : 'Enumeration';
+}
+function escapeHtml(s){
+  return (s||"").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function capitalize(s){
+  if(!s) return "";
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+function attachItemHandlers(){
+  const mod = quizData[currentModule];
+  itemsInOrder(mod).forEach(it=>{
+    if(it.type==='mc' || it.type==='tf'){
+      const radios = document.querySelectorAll(`input[name="${it.id}"]`);
+      radios.forEach(r=>{
+        r.addEventListener('change', (e)=>{
+          if(it.type==='mc') it.userAnswer = parseInt(e.target.value,10);
+          else it.userAnswer = e.target.value === 'true';
+          markOptionPicked(it);
+          onAnswerChanged(mod);
+        });
+      });
+    } else if(it.type==='id'){
+      const input = document.getElementById(`input-${it.id}`);
+      input.addEventListener('input', (e)=>{
+        it.userAnswer = e.target.value;
+        onAnswerChanged(mod);
+      });
+    } else if(it.type==='enum'){
+      it.accepted.forEach((_,idx)=>{
+        const input = document.getElementById(`input-${it.id}-${idx}`);
+        input.addEventListener('input', (e)=>{
+          it.userAnswer[idx] = e.target.value;
+          onAnswerChanged(mod);
+        });
+      });
+    }
+  });
+}
+
+function markOptionPicked(it){
+  const card = document.getElementById(`item-${it.id}`);
+  if(!card) return;
+  card.querySelectorAll('.option').forEach(l=> l.classList.remove('picked'));
+  const inputs = card.querySelectorAll('input[type="radio"]');
+  inputs.forEach(inp=>{
+    if(inp.checked) inp.closest('.option').classList.add('picked');
+  });
+}
+
+function onAnswerChanged(mod){
+  if(mod.checked){
+    // any edit after a check invalidates the pinned results until re-checked
+    mod.checked = false;
+    itemsInOrder(mod).forEach(it=> it.status = null);
+    renderModule();
+  }
+  buildNavigator();
+  renderTabs();
+  hideBanner();
+}
+
+/* =========================================================
+   ANSWERED / GRADING
+   ========================================================= */
+function isAnswered(it){
+  if(it.type==='mc') return it.userAnswer !== undefined;
+  if(it.type==='tf') return it.userAnswer !== undefined;
+  if(it.type==='id') return !!(it.userAnswer && it.userAnswer.trim().length>0);
+  if(it.type==='enum') return it.userAnswer.every(v=>v && v.trim().length>0);
+  return false;
+}
+
+function gradeItem(it){
+  if(it.type==='mc') return it.userAnswer===it.answerIndex ? 'correct' : 'incorrect';
+  if(it.type==='tf') return it.userAnswer===it.answer ? 'correct' : 'incorrect';
+  if(it.type==='id') return isMatch(it.userAnswer, it.accepted) ? 'correct' : 'incorrect';
+  if(it.type==='enum'){
+    const matches = bipartiteMatchCount(it.userAnswer, it.accepted);
+    if(matches===it.accepted.length) return 'correct';
+    if(matches>0) return 'partial';
+    return 'incorrect';
+  }
+}
+
+function gradeModule(){
+  const mod = quizData[currentModule];
+  let earned = 0, total = 0;
+  itemsInOrder(mod).forEach(it=>{
+    total++;
+    const status = gradeItem(it);
+    it.status = status;
+    if(status==='correct') earned += 1;
+    else if(status==='partial') earned += 0.5;
+  });
+  mod.checked = true;
+  renderModule();
+  buildNavigator();
+  renderTabs();
+  renderScore(earned, total);
+}
+
+function applyAllStatuses(){
+  const mod = quizData[currentModule];
+  if(!mod.checked) return;
+  itemsInOrder(mod).forEach(it=>{
+    if(it.type==='mc'){
+      const card = document.getElementById(`item-${it.id}`);
+      card.querySelectorAll('.option').forEach((l,idx)=>{
+        if(idx===it.answerIndex) l.classList.add('right-answer');
+      });
+      markOptionPicked(it);
+    }
+    if(it.type==='tf'){
+      const card = document.getElementById(`item-${it.id}`);
+      card.querySelectorAll('.option').forEach(l=>{
+        const idxAttr = l.getAttribute('data-idx');
+        const isTrueOpt = idxAttr === '1';
+        if((it.answer && isTrueOpt) || (!it.answer && !isTrueOpt)) l.classList.add('right-answer');
+      });
+      markOptionPicked(it);
+    }
+  });
+}
+
+/* =========================================================
+   NAVIGATOR
+   ========================================================= */
+function buildNavigator(){
+  const mod = quizData[currentModule];
+  navigatorEl.innerHTML = "";
+  itemsInOrder(mod).forEach((it, idx)=>{
+    const tile = document.createElement('button');
+    tile.className = 'nav-tile' + (mod.checked && it.status ? ' '+it.status : '') + (!mod.checked && isAnswered(it) ? ' answered-dot' : '');
+    tile.textContent = idx+1;
+    tile.title = labelForType(it.type)+' #'+(idx+1);
+    tile.addEventListener('click', ()=> scrollToItem(it.id));
+    navigatorEl.appendChild(tile);
+  });
+}
+
+function scrollToItem(id){
+  const el = document.getElementById(`item-${id}`);
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+/* =========================================================
+   BANNER + SCORE
+   ========================================================= */
+function showBanner(msg){
+  bannerEl.textContent = msg;
+  bannerEl.classList.remove('hidden');
+}
+function hideBanner(){
+  bannerEl.classList.add('hidden');
+}
+
+function renderScore(earned, total){
+  const pct = Math.round((earned/total)*100);
+  let dotsHtml = "";
+  for(let i=0;i<total;i++){
+    if(i < Math.floor(earned)) dotsHtml += `<span class="dot"></span>`;
+    else if(i < earned) dotsHtml += `<span class="dot half"></span>`;
+    else dotsHtml += `<span class="dot empty"></span>`;
+  }
+  scorePinEl.innerHTML = `<strong>${earned}/${total}</strong> dot-votes earned (${pct}%)<div class="dots">${dotsHtml}</div>`;
+}
+
+function resetScorePin(){
+  const mod = quizData[currentModule];
+  if(mod.checked){
+    let earned=0, total=0;
+    itemsInOrder(mod).forEach(it=>{
+      total++;
+      if(it.status==='correct') earned+=1;
+      else if(it.status==='partial') earned+=0.5;
+    });
+    renderScore(earned,total);
+  } else {
+    scorePinEl.textContent = "Answer everything, then check the board.";
+  }
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+checkBtn.addEventListener('click', ()=>{
+  const mod = quizData[currentModule];
+  const unanswered = itemsInOrder(mod).find(it=> !isAnswered(it));
+  if(unanswered){
+    showBanner("⚠️ Please answer every item on this board before checking — jumping to the first unanswered one.");
+    scrollToItem(unanswered.id);
+    return;
+  }
+  hideBanner();
+  gradeModule();
+});
+
+shuffleBtn.addEventListener('click', ()=>{
+  const mod = quizData[currentModule];
+  GROUP_ORDER.forEach(gd=> shuffleArr(mod.groups[gd.key] || []));
+  renderModule();
+  buildNavigator();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function renderAll(){
+  renderTabs();
+  renderModule();
+  buildNavigator();
+  resetScorePin();
+  hideBanner();
+}
+renderAll();
+</script>
+</body>
+</html>
