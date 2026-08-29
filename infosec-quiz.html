@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfoSec Reviewer — Access Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1520;
+    --panel: #121d2b;
+    --line: #24384d;
+    --cyan: #5ee1d8;
+    --amber: #f2b544;
+    --red: #ef6a5f;
+    --green: #6fd48c;
+    --text: #dce7ef;
+    --text-dim: #86a0b4;
+    --text-faint: #4d6377;
+    --radius: 10px;
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #14283a 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #1a2c22 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:920px; margin:0 auto;}
+  .wrap.wide{max-width:1160px;}
+
+  /* ---------- Header / badge ---------- */
+  .badge-header{
+    display:flex; align-items:center; gap:16px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, #142130, #101a26);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .badge-header::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(90deg, transparent 0 38px, rgba(94,225,216,0.05) 38px 39px);
+    pointer-events:none;
+  }
+  .badge-chip{
+    width:46px; height:46px; border-radius:8px;
+    background:linear-gradient(145deg, var(--cyan), #2f8f88);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-weight:700; color:#08201d;
+    flex-shrink:0;
+    box-shadow: 0 0 0 3px rgba(94,225,216,0.12);
+  }
+  .badge-text .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.14em; text-transform:uppercase;
+    font-size:.68rem; color:var(--amber);
+  }
+  .badge-text h1{
+    font-family:'Space Grotesk', sans-serif;
+    margin:2px 0 0; font-size:1.5rem; font-weight:700;
+    color:#f2f7fa;
+  }
+  .badge-text p{margin:2px 0 0; font-size:.85rem; color:var(--text-dim);}
+  .clearance{
+    margin-left:auto; text-align:right; font-family:'JetBrains Mono', monospace;
+    font-size:.68rem; color:var(--text-faint); line-height:1.5;
+  }
+  .clearance b{color:var(--cyan);}
+
+  /* ---------- Panels / cards ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:18px;
+  }
+  h2.section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.05rem; margin:0 0 4px;
+    color:#f2f7fa;
+  }
+  .muted{color:var(--text-dim); font-size:.88rem; margin:0 0 16px;}
+
+  /* week select */
+  .week-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; margin-bottom:16px;}
+  .week-card{
+    border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+    cursor:pointer; background:#101c29; transition:.15s border-color, .15s background;
+    position:relative;
+  }
+  .week-card:hover{border-color:var(--cyan);}
+  .week-card.active{border-color:var(--cyan); background:#122a2c;}
+  .week-card .wk-num{ font-family:'JetBrains Mono', monospace; color:var(--amber); font-size:.72rem; letter-spacing:.08em; }
+  .week-card .wk-name{font-weight:600; margin-top:4px; font-size:.95rem; color:#eef4f8;}
+  .week-card .wk-count{color:var(--text-faint); font-size:.76rem; margin-top:6px; font-family:'JetBrains Mono', monospace;}
+  .week-card .check{ position:absolute; top:10px; right:12px; width:16px; height:16px; border-radius:50%; border:1.5px solid var(--text-faint); }
+  .week-card.active .check{background:var(--cyan); border-color:var(--cyan);}
+
+  .option-row{display:flex; align-items:center; gap:10px; margin:10px 0; font-size:.88rem; color:var(--text-dim);}
+  .toggle{ width:38px; height:22px; border-radius:20px; background:#233348; position:relative; cursor:pointer; flex-shrink:0; border:1px solid var(--line); transition:.15s background; }
+  .toggle.on{background:#2b6e63;}
+  .toggle .dot{position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; transition:.15s left; background:var(--text);}
+  .toggle.on .dot{left:18px; background:#dffff5;}
+
+  .btn{
+    font-family:'JetBrains Mono', monospace; font-weight:600; font-size:.8rem;
+    letter-spacing:.03em; text-transform:uppercase;
+    border-radius:7px; border:1px solid var(--line); padding:10px 16px;
+    background:#16232f; color:var(--text); cursor:pointer; transition:.15s all;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--cyan); color:#fff;}
+  .btn:disabled{opacity:.35; cursor:not-allowed;}
+  .btn.primary{background:linear-gradient(135deg, var(--cyan), #2f8f88); color:#07201c; border:none;}
+  .btn.primary:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;}
+  .btn.danger-outline{border-color:#5a2f2c; color:var(--red);}
+  .btn.danger-outline:hover{border-color:var(--red);}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+
+  /* ---------- Module layout: left sidebar + scrollable content ---------- */
+  .module-layout{ display:flex; align-items:flex-start; gap:20px; }
+  .sidebar{
+    flex:0 0 240px;
+    position:sticky; top:16px;
+    background:#0f1a26f2; backdrop-filter:blur(6px);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px;
+    max-height:calc(100vh - 32px);
+    overflow-y:auto;
+  }
+  .main-col{ flex:1 1 auto; min-width:0; }
+
+  .toolbar-title{font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:.98rem; color:#f2f7fa; margin-bottom:2px;}
+  .toolbar-title span{display:block; color:var(--text-faint); font-weight:400; font-size:.74rem; font-family:'JetBrains Mono', monospace; margin-top:2px;}
+  .toolbar-actions{display:flex; flex-direction:column; gap:8px; margin:14px 0 14px;}
+  .toolbar-actions .btn{width:100%;}
+
+  .navbar{ display:flex; flex-wrap:wrap; gap:6px; padding-top:12px; border-top:1px solid var(--line); }
+  .nav-label{ width:100%; font-family:'JetBrains Mono', monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); margin-bottom:4px; }
+  .nav-item{
+    width:30px; height:30px; border-radius:6px; border:1px solid var(--line);
+    background:#16232f; color:var(--text-faint); font-family:'JetBrains Mono', monospace; font-size:.72rem;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.12s all;
+  }
+  .nav-item:hover{border-color:var(--cyan); color:#fff;}
+  .nav-item.answered{border-color:#3a5a72; color:var(--cyan);}
+  .nav-item.correct{background:#12352a; border-color:#2e7d5c; color:var(--green);}
+  .nav-item.partial{background:#2a24143a; border-color:#7a5f2e; color:var(--amber);}
+  .nav-item.incorrect{background:#3a1b1c; border-color:#7a3630; color:var(--red);}
+
+  .banner{
+    font-size:.78rem; padding:10px 12px; border-radius:8px; margin-top:12px;
+    border:1px solid #7a3630; background:#2a141433; color:#f8d3cf; display:none;
+  }
+  .banner.show{display:block;}
+
+  @media (max-width:800px){
+    .module-layout{flex-direction:column;}
+    .sidebar{ position:static; width:100%; max-height:none; flex:1 1 auto; }
+    .toolbar-actions{flex-direction:row; flex-wrap:wrap;}
+    .toolbar-actions .btn{width:auto; flex:1 1 auto;}
+  }
+
+  /* ---------- Score summary (appears after check) ---------- */
+  .score-hero{display:flex; align-items:center; gap:20px; flex-wrap:wrap;}
+  .ring{
+    width:96px; height:96px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    border:6px solid #1c2c3c; font-family:'Space Grotesk', sans-serif;
+  }
+  .ring .pct{font-size:1.35rem; font-weight:700; color:#fff;}
+  .ring .frac{font-size:.62rem; color:var(--text-dim); font-family:'JetBrains Mono', monospace;}
+  .score-info .verdict{font-family:'JetBrains Mono', monospace; letter-spacing:.1em; text-transform:uppercase; font-size:.82rem; margin-bottom:4px;}
+  .score-info p{margin:0; color:var(--text-dim); font-size:.85rem;}
+
+  /* ---------- Question card ---------- */
+  .section-divider{
+    display:flex; align-items:center; gap:12px;
+    margin:26px 0 14px; color:var(--text-faint);
+    font-family:'JetBrains Mono', monospace; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .section-divider:first-child{margin-top:0;}
+  .section-divider::before, .section-divider::after{content:""; flex:1; height:1px; background:var(--line);}
+  .section-divider span{color:var(--amber); flex-shrink:0;}
+
+  .q-card{scroll-margin-top:20px;}
+  .q-meta{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .q-type-tag{
+    font-family:'JetBrains Mono', monospace; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:3px 9px; border-radius:20px; border:1px solid var(--line); color:var(--amber);
+  }
+  .q-progress{font-family:'JetBrains Mono', monospace; font-size:.7rem; color:var(--text-faint);}
+  .q-text{font-size:1.02rem; line-height:1.55; color:#f0f6fa; margin:6px 0 16px; font-weight:500;}
+
+  .mc-option{ display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:9px; cursor:pointer; background:#101c29; transition:.12s all; font-size:.92rem; }
+  .mc-option:hover{border-color:var(--cyan);}
+  .mc-option .letter{ font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--text-faint); width:20px; flex-shrink:0; }
+  .mc-option.selected{border-color:var(--cyan); background:#12232a;}
+  .mc-option.selected .letter{color:var(--cyan);}
+  .mc-option.correct-answer{border-color:var(--green); background:#0f2a1e;}
+  .mc-option.correct-answer .letter{color:var(--green);}
+  .mc-option.wrong-answer{border-color:var(--red); background:#2a1414;}
+  .mc-option.wrong-answer .letter{color:var(--red);}
+  .mc-option.locked{cursor:default;}
+
+  .tf-row{display:flex; gap:10px;}
+  .tf-btn{flex:1; text-align:center; padding:14px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:#101c29; font-weight:600; transition:.12s all;}
+  .tf-btn:hover{border-color:var(--cyan);}
+  .tf-btn.selected{border-color:var(--cyan); background:#12232a;}
+  .tf-btn.correct-answer{border-color:var(--green); background:#0f2a1e; color:var(--green);}
+  .tf-btn.wrong-answer{border-color:var(--red); background:#2a1414; color:var(--red);}
+  .tf-btn.locked{cursor:default;}
+
+  textarea.answer-input, input.answer-input{
+    width:100%; background:#0e1720; border:1px solid var(--line); border-radius:8px;
+    color:var(--text); padding:12px 14px; font-family:'JetBrains Mono', monospace; font-size:.88rem;
+    resize:vertical;
+  }
+  textarea.answer-input:focus, input.answer-input:focus{outline:none; border-color:var(--cyan);}
+  textarea.answer-input:disabled, input.answer-input:disabled{opacity:.7;}
+  .hint{font-size:.76rem; color:var(--text-faint); margin-top:6px;}
+
+  .feedback-box{ margin-top:14px; padding:12px 14px; border-radius:8px; border:1px solid var(--line); font-size:.85rem; line-height:1.5; }
+  .feedback-box.correct{border-color:#2e7d5c; background:#0f2a1e33; color:#c7f5da;}
+  .feedback-box.incorrect{border-color:#7a3630; background:#2a141433; color:#f8d3cf;}
+  .feedback-box.partial{border-color:#7a5f2e; background:#2a24143a; color:#f5e6c7;}
+  .feedback-box b{color:#fff;}
+  .fb-list{margin:6px 0 0; padding-left:18px;}
+  .fb-list li{margin-bottom:2px;}
+  .fb-list li.hit{color:var(--green);}
+  .fb-list li.miss{color:var(--red);}
+
+  footer.credits{text-align:center; color:var(--text-faint); font-size:.72rem; margin-top:26px; font-family:'JetBrains Mono', monospace;}
+
+  @media (max-width:520px){
+    .badge-header{flex-wrap:wrap;}
+    .clearance{margin-left:0; text-align:left;}
+    .q-card{scroll-margin-top:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="badge-header">
+    <div class="badge-chip">IS</div>
+    <div class="badge-text">
+      <div class="eyebrow">Access Console · Reviewer</div>
+      <h1>InfoSec Reviewer</h1>
+      <p>Weeks 1–4 · Introduction to Digital Security &amp; Access Control</p>
+    </div>
+    <div class="clearance">CLEARANCE: <b>STUDENT</b><br>MODE: SELF-REVIEW</div>
+  </div>
+
+  <div id="app"></div>
+
+  <footer class="credits">SOURCE // INFOSEC-REVIEWER.PDF — WEEKS 1 THROUGH 4</footer>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const WEEKS = [
+{
+  id: "w12",
+  title: "Weeks 1 & 2",
+  subtitle: "Introduction to InfoSec & Digital Assets",
+  questions: [
+    {type:"mc", q:"Information security (InfoSec) refers to processes and tools designed to protect sensitive business information from which of the following?",
+      options:["Modification, disruption, destruction, and inspection","Only external hacking attempts","Physical damage to hardware only","Marketing and advertising misuse"], answer:0},
+    {type:"id", q:"Fill in the blank: Information in a raw or unorganized form (letters, numbers, symbols) is called ______.", accept:["data"]},
+    {type:"id", q:"Fill in the blank: The organized form of data is called ______.", accept:["information"]},
+    {type:"id", q:"Fill in the blank: ______ is derived by creating structural relationships and deeper understanding from information.", accept:["knowledge"]},
+    {type:"enum", q:"Enumerate the four categories of digital assets described in the material.",
+      items:[["personal data"],["work data"],["other people's data","other peoples data","other people data","others' data"],["device knowledge"]]},
+    {type:"tf", q:"True or False: Once a file is emptied from the Recycle Bin or Trash, it is instantly and permanently unrecoverable.", answer:false,
+      explain:"Deleted files remain recoverable until the physical storage space they occupy is overwritten."},
+    {type:"mc", q:"Which threat actor's chief goal is exposing secrets and disrupting organizations perceived as unethical, driven by ideological activism?",
+      options:["Script Kiddies","Hacktivists","Insiders","Government-Sponsored Actors"], answer:1},
+    {type:"enum", q:"Enumerate the six types of threat actors discussed in the material.",
+      items:[["cyber terrorists"],["government-sponsored actors","government sponsored actors","state-sponsored actors","state sponsored actors","government-sponsored / state-sponsored actors"],["organized crime","cybercriminals","organized crime / cybercriminals","organized crime/cybercriminals"],["hacktivists"],["insiders"],["script kiddies"]]},
+    {type:"mc", q:"Which threat actor category is considered a severe threat because they work from within an organization and can bypass its cybersecurity framework?",
+      options:["Hacktivists","Cyber Terrorists","Insiders","Script Kiddies"], answer:2},
+    {type:"id", q:"Fill in the blank: The type of malware that blackmails the victim, usually by holding data hostage, is ______.", accept:["ransomware"]},
+    {type:"id", q:"Fill in the blank: The type of malware that steals your data is called ______.", accept:["spyware"]},
+    {type:"enum", q:"Enumerate the six types of malware listed in the reviewer.",
+      items:[["ransomware"],["spyware"],["adware"],["worms"],["trojans","trojan"],["botnets","botnet"]]},
+    {type:"mc", q:"What term describes a targeted form of phishing aimed specifically at privileged users like C-suite executives and system administrators?",
+      options:["Spear Phishing","Man in the Middle","Zero-Day Exploit","SQL Injection"], answer:0},
+    {type:"enum", q:"Enumerate the six steps in the anatomy of a spear phishing attack (any order accepted).",
+      items:[
+        ["hacker makes a list of key personnel","makes a list of key personnel","list of key personnel"],
+        ["researches employee interests via social media","research employee interests on social media","researches interests via social media"],
+        ["crafts an appealing email with malware attachment","crafts appealing email malware attachment","creates malicious email attachment"],
+        ["target receives and opens the email","target opens the email out of interest","victim opens the email"],
+        ["malware executes and copies data back to the hacker","malware executes and sends data to hacker","malware runs and steals data"],
+        ["remote hacker receives the stolen information","hacker receives stolen data","attacker receives the stolen information"]
+      ]},
+    {type:"id", q:"Fill in the blank: An attack where a cybercriminal intercepts two-party communication to filter and steal data while passing modified responses is called a ______ attack.",
+      accept:["man in the middle","mitm","man-in-the-middle","man in the middle attack","mitm attack","man-in-the-middle attack"]},
+    {type:"id", q:"Fill in the blank: An attack that floods a system, network, or server with massive traffic (using one or many infected devices) to block legitimate requests is called a ______ attack.",
+      accept:["denial of service","dos","ddos","denial of service attack","dos attack","ddos attack","distributed denial of service","distributed denial of service attack"]},
+    {type:"id", q:"Fill in the blank: Uploading malicious scripts to access, view, change, or delete data stored in a database is called ______.",
+      accept:["sql injection"]},
+    {type:"id", q:"Fill in the blank: Exploiting a software or hardware vulnerability before the vendor releases a patch is called a ______.",
+      accept:["zero-day exploit","zero day exploit","zero-day","zero day"]},
+    {type:"id", q:"Fill in the blank: The period between a vulnerability's discovery and the vendor's release of a fix is called the ______.",
+      accept:["window of vulnerability"]},
+    {type:"enum", q:"Enumerate the five steps of the Vulnerability Assessment and Penetration Testing (VAPT) workflow, in order.",
+      items:[
+        ["information gathering","reconnaissance","information gathering / reconnaissance","information gathering/reconnaissance"],
+        ["threat modelling","threat modeling"],
+        ["vulnerability assessment"],
+        ["exploitation"],
+        ["post-exploitation","post exploitation"]
+      ]},
+    {type:"mc", q:"Which tool is used across multiple VAPT stages (reconnaissance, vulnerability assessment, and exploitation) for scanning networks?",
+      options:["Maltego","OWASP ZAP","Nmap","Golismero"], answer:2},
+    {type:"id", q:"Fill in the blank: TTD, determined during post-exploitation, stands for ______.", accept:["time to detect"]},
+    {type:"mc", q:"Which online tool is specifically mentioned as a test site for the Acunetix Web Vulnerability Scanner?",
+      options:["builtwith.com","yougetsignal.com","testphp.vulnweb.com","whoisdomaintools.com"], answer:2}
+  ]
+},
+{
+  id: "w3",
+  title: "Week 3",
+  subtitle: "Access Control Fundamentals",
+  questions: [
+    {type:"id", q:"Fill in the blank: Security features that control how users and systems communicate and interact with other systems and resources are called ______.",
+      accept:["access control","access controls"]},
+    {type:"id", q:"Fill in the blank: An active entity that requests access to a resource or the data within it is called a ______.", accept:["subject"]},
+    {type:"id", q:"Fill in the blank: An entity that contains information is called a ______.", accept:["resource"]},
+    {type:"enum", q:"Enumerate the four access control challenges listed in the reviewer.",
+      items:[["diverse user access needs"],["resource classifications"],["diverse identity data"],["continuous corporate changes"]]},
+    {type:"mc", q:"Which access control principle states that a user should not access a resource unless something has been specifically configured for them or their group?",
+      options:["Separation of Duties","Need to Know","Principle of Least Privilege","Access Control Practice"], answer:2},
+    {type:"id", q:"Fill in the blank: Separating conflicting areas of responsibility to reduce opportunities for unauthorized or unintentional misuse is called ______.",
+      accept:["separation of duties"]},
+    {type:"id", q:"Fill in the blank: Giving individuals access only to the information they absolutely require for their job duties is the ______ principle.",
+      accept:["need to know"]},
+    {type:"tf", q:"True or False: According to recommended access control practices, inactive accounts should be suspended after 30 to 60 days.", answer:true},
+    {type:"tf", q:"True or False: Logon IDs should be descriptive of the user's job function so they are easy to identify.", answer:false,
+      explain:"Logon IDs should be nondescriptive of job function to limit information leakage."},
+    {type:"enum", q:"Enumerate the three components of IAA.", items:[["identification"],["authentication"],["authorization"]]},
+    {type:"mc", q:"Which IAA component answers the question, \"Are you really who you claim to be?\"",
+      options:["Identification","Authentication","Authorization","Access Control"], answer:1},
+    {type:"id", q:"Fill in the blank: The IAA component that answers \"What are you allowed to do?\" is ______.", accept:["authorization"]},
+    {type:"enum", q:"Enumerate the three general factors used for authenticating a subject.",
+      items:[["something a person knows","something you know"],["something a person has","something you have"],["something a person is","something you are"]]},
+    {type:"mc", q:"Which authentication factor (e.g., passwords, PINs) is described as the least expensive and least secure?",
+      options:["Something a person has","Something a person is","Something a person knows","Two-factor authentication"], answer:2},
+    {type:"mc", q:"Which authentication factor is described as the most effective, accurate, and expensive method of verifying identity?",
+      options:["Something a person knows","Something a person has","Something a person is (biometrics)","Smart cards"], answer:2},
+    {type:"id", q:"Fill in the blank: A biometric method based on the blood vessel pattern at the back of the eyeball is called a ______ scan.", accept:["retina"]},
+    {type:"id", q:"Fill in the blank: A biometric method based on the colored portion of the eye surrounding the pupil is called an ______ scan.", accept:["iris"]},
+    {type:"id", q:"Fill in the blank: A biometric method based on electrical signals generated while typing a passphrase on the keyboard is called ______.",
+      accept:["keyboard dynamics"]},
+    {type:"tf", q:"True or False: A passphrase is generally shorter than a standard password.", answer:false,
+      explain:"A passphrase is a sequence of characters longer than a password."},
+    {type:"mc", q:"Which type of card holds information, has processing capabilities, and provides two-factor authentication (something you know + something you have)?",
+      options:["Memory Card","Swipe Card","ATM Card","Smart Card"], answer:3},
+    {type:"enum", q:"Enumerate the four categories of smart cards.", items:[["contact"],["contactless"],["hybrid"],["combi"]]},
+    {type:"enum", q:"Enumerate the three main categories (layers) of access controls.",
+      items:[["administrative controls","administrative"],["physical controls","physical"],["technical or logical controls","technical/logical controls","technical controls","logical controls"]]}
+  ]
+},
+{
+  id: "w4",
+  title: "Week 4",
+  subtitle: "Operational & Organizational Security",
+  questions: [
+    {type:"id", q:"Fill in the blank: A security and risk management process that prevents sensitive information from getting into the wrong hands is called ______.",
+      accept:["operational security","opsec"]},
+    {type:"enum", q:"Enumerate the five threats addressed by OPSEC.",
+      items:[["third-party risks","third party risks"],["social engineering"],["patch management"],["malware and ransomware","malware","ransomware"],["general vulnerabilities"]]},
+    {type:"enum", q:"Enumerate the five steps of Operational Security, in order.",
+      items:[["identify sensitive data"],["identify possible threats"],["analyze the vulnerabilities","analyze vulnerabilities"],["risk analysis"],["apply appropriate countermeasures","apply countermeasures"]]},
+    {type:"mc", q:"Which step of Operational Security involves attributing a level of threat to each vulnerability based on likelihood of attack, potential damage, and mitigation effort?",
+      options:["Identify Possible Threats","Analyze the Vulnerabilities","Risk Analysis","Apply Appropriate Countermeasures"], answer:2},
+    {type:"tf", q:"True or False: An OPSEC process plan should be complex and understandable only by senior security officers.", answer:false,
+      explain:"An OPSEC plan must be simple to understand and straightforward to implement and follow."},
+    {type:"enum", q:"Enumerate the six OPSEC best practices mentioned in the reviewer.",
+      items:[["change management processes","change management"],["restrict device access"],["deploy least privilege access","least privilege access"],["implement dual control","dual control"],["deploy automation","automation"],["plan for disaster","disaster planning","disaster recovery planning"]]},
+    {type:"id", q:"Fill in the blank: Implementing measures to protect an organization's information and systems from unauthorized access, data loss, and harm is called ______.",
+      accept:["organizational security"]},
+    {type:"id", q:"Fill in the blank: A set of rules or procedures imposed on operations to protect sensitive data and maintain confidentiality, integrity, and availability is called a ______.",
+      accept:["security policy","information security policy","it security policy"]},
+    {type:"enum", q:"Enumerate the three types of security policies.",
+      items:[["program policy"],["issue-specific policy","issue specific policy"],["system-specific policy","system specific policy"]]},
+    {type:"mc", q:"Which type of security policy is strategic and high-level, spelling out the purpose, scope, roles, responsibilities, and compliance mechanisms of the info security program?",
+      options:["Issue-Specific Policy","System-Specific Policy","Program Policy","Acceptable Use Policy"], answer:2},
+    {type:"id", q:"Fill in the blank: The most granular type of IT security policy, focusing on particular system types like firewalls or web servers, is the ______ policy.",
+      accept:["system-specific","system specific"]},
+    {type:"mc", q:"Which type of policy builds upon generic policies to provide concrete guidance on specific workforce issues like BYOD, social media, and remote work?",
+      options:["Program Policy","Issue-Specific Policy","System-Specific Policy","Physical Security Policy"], answer:1},
+    {type:"enum", q:"Enumerate the seven common elements found in organizational security policies.",
+      items:[["information classification"],["access control"],["acceptable use"],["incident response"],["data protection and privacy","data protection & privacy"],["physical security"],["employee responsibilities"]]},
+    {type:"enum", q:"Enumerate the seven elements of an effective security policy.",
+      items:[
+        ["clear purpose and objectives","clear purpose","purpose and objectives"],
+        ["scope and applicability"],
+        ["commitment from senior management","senior management commitment"],
+        ["realistic and enforceable policies","realistic and enforceable"],
+        ["clear definitions of important terms","clear definitions"],
+        ["tailored to the organization's risk appetite","tailored to risk appetite"],
+        ["up-to-date information","up to date information"]
+      ]},
+    {type:"tf", q:"True or False: A security policy only covers high-level strategic goals and never includes specific instructions such as remote access rules.", answer:false,
+      explain:"Security policy ranges from high-level strategic goals to specific remote access instructions."}
+  ]
+}
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  screen: "home",          // home | module
+  weekIndex: 0,
+  shuffleQuestions: false,
+  shuffleOptions: false,
+  activeQuestions: [],
+  results: [],              // per-question: {status, userAnswer, checked, correctCount, total, hitIdxs}
+  allChecked: false
+};
+
+/* =========================================================
+   UTIL — text normalization & flexible grading
+   ========================================================= */
+function normalize(str){
+  return (str || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[.,;:!?'"()\-–—/]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function matchesAccept(userStr, acceptArr){
+  const n = normalize(userStr);
+  if(!n) return false;
+  return acceptArr.some(a => normalize(a) === n);
+}
+function gradeEnum(question, rawInput){
+  const lines = (rawInput || "").split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+  const total = question.items.length;
+  const remaining = question.items.map((accArr, idx)=>({idx, accArr, hit:false}));
+  const hitIdxs = new Set();
+  lines.forEach(line=>{
+    const n = normalize(line);
+    if(!n) return;
+    const target = remaining.find(r => !r.hit && r.accArr.some(a=>normalize(a)===n));
+    if(target){ target.hit = true; hitIdxs.add(target.idx); }
+  });
+  const correctCount = hitIdxs.size;
+  return {
+    correctCount, total,
+    status: correctCount===total ? "correct" : (correctCount>0 ? "partial" : "incorrect"),
+    hitIdxs
+  };
+}
+function isAnswered(q, r){
+  if(q.type === "mc" || q.type === "tf") return r.userAnswer !== null && r.userAnswer !== undefined;
+  if(q.type === "id") return !!(r.userAnswer && r.userAnswer.trim() !== "");
+  if(q.type === "enum") return !!(r.userAnswer && r.userAnswer.trim() !== "");
+  return false;
+}
+function shuffleArr(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function groupedShuffle(qs){
+  // Shuffles items only within their own question-type group, then reassembles
+  // in a fixed, consistent type order so the layout always reads as clean sections.
+  const typeOrder = ["mc","tf","id","enum"];
+  const groups = {};
+  typeOrder.forEach(t => groups[t] = []);
+  qs.forEach(q => { if(!groups[q.type]) groups[q.type] = []; groups[q.type].push(q); });
+  let result = [];
+  typeOrder.forEach(t => { result = result.concat(shuffleArr(groups[t])); });
+  return result;
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const app = document.getElementById("app");
+
+function render(){
+  if(state.screen === "home") renderHome();
+  else if(state.screen === "module") renderModule();
+}
+
+function renderHome(){
+  document.querySelector(".wrap").classList.remove("wide");
+  const w = WEEKS[state.weekIndex];
+  app.innerHTML = `
+    <div class="panel">
+      <h2 class="section-title">Select a module</h2>
+      <p class="muted">Choose which week to review. Each module mixes multiple choice, true/false, identification, and enumeration items in one scrollable page.</p>
+      <div class="week-grid" id="weekGrid"></div>
+
+      <div class="option-row">
+        <div class="toggle ${state.shuffleQuestions?'on':''}" id="toggleShuffleQ"><div class="dot"></div></div>
+        <span>Shuffle question order</span>
+      </div>
+      <div class="option-row">
+        <div class="toggle ${state.shuffleOptions?'on':''}" id="toggleShuffleO"><div class="dot"></div></div>
+        <span>Shuffle multiple-choice option order</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="startBtn">Start Module — ${w.questions.length} items</button>
+      </div>
+    </div>
+  `;
+
+  const grid = document.getElementById("weekGrid");
+  WEEKS.forEach((wk, i)=>{
+    const card = document.createElement("div");
+    card.className = "week-card" + (i===state.weekIndex ? " active" : "");
+    card.innerHTML = `
+      <div class="check"></div>
+      <div class="wk-num">MODULE ${i+1}</div>
+      <div class="wk-name">${wk.title}</div>
+      <div class="wk-name" style="font-weight:400;font-size:.82rem;color:var(--text-dim);margin-top:2px;">${wk.subtitle}</div>
+      <div class="wk-count">${wk.questions.length} ITEMS</div>
+    `;
+    card.onclick = ()=>{ state.weekIndex = i; render(); };
+    grid.appendChild(card);
+  });
+
+  document.getElementById("toggleShuffleQ").onclick = ()=>{ state.shuffleQuestions = !state.shuffleQuestions; render(); };
+  document.getElementById("toggleShuffleO").onclick = ()=>{ state.shuffleOptions = !state.shuffleOptions; render(); };
+  document.getElementById("startBtn").onclick = startModule;
+}
+
+function buildQuizFromWeek(){
+  const w = WEEKS[state.weekIndex];
+  let qs = w.questions.map(q=>JSON.parse(JSON.stringify(q)));
+  if(state.shuffleOptions){
+    qs = qs.map(q=>{
+      if(q.type === "mc"){
+        const correctText = q.options[q.answer];
+        const shuffled = shuffleArr(q.options);
+        q.options = shuffled;
+        q.answer = shuffled.indexOf(correctText);
+      }
+      return q;
+    });
+  }
+  if(state.shuffleQuestions) qs = groupedShuffle(qs);
+  else qs = groupByTypeStable(qs);
+  return qs;
+}
+function groupByTypeStable(qs){
+  // Keeps original relative order within each type group, just clusters by type
+  // so multiple choice / true-false / identification / enumeration each stay together.
+  const typeOrder = ["mc","tf","id","enum"];
+  const groups = {}; typeOrder.forEach(t=>groups[t]=[]);
+  qs.forEach(q=>{ if(!groups[q.type]) groups[q.type]=[]; groups[q.type].push(q); });
+  let result = [];
+  typeOrder.forEach(t=>{ result = result.concat(groups[t]); });
+  return result;
+}
+
+function startModule(){
+  state.activeQuestions = buildQuizFromWeek();
+  state.results = state.activeQuestions.map(()=>({status:null, userAnswer:null, checked:false}));
+  state.allChecked = false;
+  state.screen = "module";
+  render();
+}
+
+function reshuffleModule(keepAnswers){
+  // Reshuffles the CURRENT set of questions (works before or after checking).
+  let qs = state.activeQuestions.slice();
+  if(state.shuffleOptions){
+    qs = qs.map(q=>{
+      if(q.type === "mc"){
+        const correctText = q.options[q.answer];
+        const shuffled = shuffleArr(q.options);
+        q.options = shuffled;
+        q.answer = shuffled.indexOf(correctText);
+      }
+      return q;
+    });
+  }
+  qs = groupedShuffle(qs);
+  state.activeQuestions = qs;
+  state.results = qs.map(()=>({status:null, userAnswer:null, checked:false})); // fresh answers on reshuffle
+  state.allChecked = false;
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function navItemClass(i){
+  const r = state.results[i];
+  if(state.allChecked){
+    if(r.status === "correct") return "correct";
+    if(r.status === "partial") return "partial";
+    return "incorrect";
+  }
+  return isAnswered(state.activeQuestions[i], r) ? "answered" : "";
+}
+
+function renderNav(){
+  const items = state.activeQuestions.map((q,i)=>{
+    return `<div class="nav-item ${navItemClass(i)}" data-idx="${i}" title="Item ${i+1}">${i+1}</div>`;
+  }).join("");
+  return `<div class="navbar"><div class="nav-label">Item navigator — click a number to jump to that item</div>${items}</div>`;
+}
+
+function bindNav(){
+  document.querySelectorAll(".nav-item").forEach(el=>{
+    el.onclick = ()=>{
+      const idx = parseInt(el.dataset.idx,10);
+      const target = document.getElementById("qcard-"+idx);
+      if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
+    };
+  });
+}
+
+function renderModule(){
+  const w = WEEKS[state.weekIndex];
+  const typeLabel = {mc:"Multiple Choice", tf:"True / False", id:"Identification", enum:"Enumeration"};
+
+  let scoreHtml = "";
+  if(state.allChecked){
+    const totalQ = state.activeQuestions.length;
+    let correctCount = 0, partialWeight = 0;
+    state.results.forEach(r=>{
+      if(r.status === "correct") correctCount++;
+      else if(r.status === "partial") partialWeight += (r.correctCount/r.total);
+    });
+    const score = correctCount + partialWeight;
+    const pct = Math.round((score/totalQ)*100);
+    let verdict = "Needs Review", ringColor = "var(--red)";
+    if(pct >= 90){ verdict = "Clearance Granted"; ringColor = "var(--green)"; }
+    else if(pct >= 70){ verdict = "Passing"; ringColor = "var(--cyan)"; }
+    else if(pct >= 50){ verdict = "Marginal"; ringColor = "var(--amber)"; }
+    const missedCount = state.results.filter(r=>r.status !== "correct").length;
+    scoreHtml = `
+      <div class="panel">
+        <div class="score-hero">
+          <div class="ring" style="border-color:${ringColor}">
+            <span class="pct">${pct}%</span>
+            <span class="frac">${Math.round(score*10)/10}/${totalQ}</span>
+          </div>
+          <div class="score-info">
+            <div class="verdict" style="color:${ringColor}">${verdict}</div>
+            <p>${missedCount===0 ? "Perfect run — every item matched." : missedCount+" item(s) need review. Use the navigator above to jump straight to them."}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  let lastType = null;
+  const typeSectionLabel = {mc:"Multiple Choice", tf:"True / False", id:"Identification", enum:"Enumeration"};
+  const cardsHtml = state.activeQuestions.map((q,i)=>{
+    const r = state.results[i];
+    let sectionDivider = "";
+    if(q.type !== lastType){
+      sectionDivider = `<div class="section-divider"><span>${typeSectionLabel[q.type]}</span></div>`;
+      lastType = q.type;
+    }
+    let bodyHtml = "";
+
+    if(q.type === "mc"){
+      bodyHtml = q.options.map((opt,oi)=>{
+        let cls = "mc-option";
+        if(state.allChecked){
+          cls += " locked";
+          if(oi === q.answer) cls += " correct-answer";
+          else if(oi === r.userAnswer) cls += " wrong-answer";
+        } else if(r.userAnswer === oi){
+          cls += " selected";
+        }
+        return `<div class="${cls}" data-qi="${i}" data-oi="${oi}"><span class="letter">${String.fromCharCode(65+oi)}</span><span>${opt}</span></div>`;
+      }).join("");
+    } else if(q.type === "tf"){
+      bodyHtml = `<div class="tf-row">
+        ${["True","False"].map((label,oi)=>{
+          const val = oi===0;
+          let cls = "tf-btn";
+          if(state.allChecked){
+            cls += " locked";
+            if(val === q.answer) cls += " correct-answer";
+            else if(r.userAnswer === val) cls += " wrong-answer";
+          } else if(r.userAnswer === val){
+            cls += " selected";
+          }
+          return `<div class="${cls}" data-qi="${i}" data-v="${val}">${label}</div>`;
+        }).join("")}
+      </div>`;
+    } else if(q.type === "id"){
+      bodyHtml = `<input type="text" class="answer-input id-input" data-qi="${i}" placeholder="Type your answer…" value="${r.userAnswer ? String(r.userAnswer).replace(/"/g,'&quot;') : ''}" ${state.allChecked?'disabled':''}>
+        <p class="hint">Not case-sensitive. Minor wording variations are accepted.</p>`;
+    } else if(q.type === "enum"){
+      bodyHtml = `<textarea class="answer-input enum-input" data-qi="${i}" rows="${Math.max(4, q.items.length)}" placeholder="Type one answer per line…" ${state.allChecked?'disabled':''}>${r.userAnswer || ''}</textarea>
+        <p class="hint">Enter ${q.items.length} item(s), one per line (commas also accepted). Not case-sensitive; order doesn't matter.</p>`;
+    }
+
+    let feedbackHtml = "";
+    if(state.allChecked){
+      if(q.type === "mc" || q.type === "tf"){
+        const correct = r.status === "correct";
+        feedbackHtml = `<div class="feedback-box ${correct?'correct':'incorrect'}">
+          <b>${correct ? "Correct." : "Not quite."}</b>${q.explain ? " " + q.explain : ""}
+          ${!correct && q.type==="mc" ? ` The correct answer is <b>${q.options[q.answer]}</b>.` : ""}
+          ${!correct && q.type==="tf" ? ` The correct answer is <b>${q.answer ? "True" : "False"}</b>.` : ""}
+        </div>`;
+      } else if(q.type === "id"){
+        const correct = r.status === "correct";
+        feedbackHtml = `<div class="feedback-box ${correct?'correct':'incorrect'}">
+          <b>${correct ? "Correct." : "Not quite."}</b> Acceptable answer: <b>${q.accept[0]}</b>.
+        </div>`;
+      } else if(q.type === "enum"){
+        const listHtml = q.items.map((accArr, idx)=>{
+          const hit = r.hitIdxs && r.hitIdxs.has(idx);
+          return `<li class="${hit?'hit':'miss'}">${hit ? "✓" : "✗"} ${accArr[0]}</li>`;
+        }).join("");
+        feedbackHtml = `<div class="feedback-box ${r.status}">
+          <b>${r.correctCount}/${r.total} matched.</b> Expected items:
+          <ul class="fb-list">${listHtml}</ul>
+        </div>`;
+      }
+    }
+
+    return `
+      ${sectionDivider}
+      <div class="panel q-card" id="qcard-${i}">
+        <div class="q-meta">
+          <span class="q-type-tag">${typeLabel[q.type]}</span>
+          <span class="q-progress">${w.title} · Item ${i+1} / ${state.activeQuestions.length}</span>
+        </div>
+        <p class="q-text">${q.q}</p>
+        <div>${bodyHtml}</div>
+        ${feedbackHtml}
+      </div>
+    `;
+  }).join("");
+
+  const answeredCount = state.results.filter((r,i)=>isAnswered(state.activeQuestions[i], r)).length;
+
+  document.querySelector(".wrap").classList.add("wide");
+
+  app.innerHTML = `
+    <div class="module-layout">
+      <aside class="sidebar">
+        <div class="toolbar-title">${w.title}<span>${w.subtitle}</span></div>
+        <div class="toolbar-actions">
+          <button class="btn ghost" id="shuffleBtn">🔀 Shuffle</button>
+          <button class="btn primary" id="checkAllBtn">${state.allChecked ? "Re-check Answers" : "Check All Answers"}</button>
+          <button class="btn danger-outline" id="exitBtn">Exit to Menu</button>
+        </div>
+        ${renderNav()}
+        <div class="banner" id="incompleteBanner">You still have unanswered items — jump to them using the navigator, then check again. (${answeredCount}/${state.activeQuestions.length} answered)</div>
+      </aside>
+      <div class="main-col">
+        ${scoreHtml}
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+
+  bindNav();
+
+  // mc / tf selection — update state directly, toggle classes, refresh nav dot (no full re-render, keeps scroll position)
+  if(!state.allChecked){
+    document.querySelectorAll(".mc-option").forEach(el=>{
+      el.onclick = ()=>{
+        const qi = parseInt(el.dataset.qi,10);
+        const oi = parseInt(el.dataset.oi,10);
+        state.results[qi].userAnswer = oi;
+        document.querySelectorAll(`.mc-option[data-qi="${qi}"]`).forEach(o=>o.classList.remove("selected"));
+        el.classList.add("selected");
+        refreshNavItem(qi);
+      };
+    });
+    document.querySelectorAll(".tf-btn").forEach(el=>{
+      el.onclick = ()=>{
+        const qi = parseInt(el.dataset.qi,10);
+        const val = el.dataset.v === "true";
+        state.results[qi].userAnswer = val;
+        document.querySelectorAll(`.tf-btn[data-qi="${qi}"]`).forEach(o=>o.classList.remove("selected"));
+        el.classList.add("selected");
+        refreshNavItem(qi);
+      };
+    });
+    document.querySelectorAll(".id-input").forEach(el=>{
+      el.oninput = ()=>{
+        const qi = parseInt(el.dataset.qi,10);
+        state.results[qi].userAnswer = el.value;
+        refreshNavItem(qi);
+      };
+    });
+    document.querySelectorAll(".enum-input").forEach(el=>{
+      el.oninput = ()=>{
+        const qi = parseInt(el.dataset.qi,10);
+        state.results[qi].userAnswer = el.value;
+        refreshNavItem(qi);
+      };
+    });
+  }
+
+  document.getElementById("shuffleBtn").onclick = ()=>reshuffleModule();
+  document.getElementById("exitBtn").onclick = ()=>{ state.screen = "home"; render(); };
+  document.getElementById("checkAllBtn").onclick = checkAllAnswers;
+}
+
+function refreshNavItem(qi){
+  const navEl = document.querySelector(`.nav-item[data-idx="${qi}"]`);
+  if(!navEl) return;
+  navEl.className = "nav-item " + navItemClass(qi);
+  const answeredCount = state.results.filter((r,i)=>isAnswered(state.activeQuestions[i], r)).length;
+  const banner = document.getElementById("incompleteBanner");
+  if(banner) banner.textContent = `You still have unanswered items — jump to them using the navigator, then check again. (${answeredCount}/${state.activeQuestions.length} answered)`;
+}
+
+function checkAllAnswers(){
+  const firstUnanswered = state.activeQuestions.findIndex((q,i)=>!isAnswered(q, state.results[i]));
+  if(firstUnanswered !== -1){
+    const banner = document.getElementById("incompleteBanner");
+    if(banner) banner.classList.add("show");
+    const target = document.getElementById("qcard-"+firstUnanswered);
+    if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+
+  state.activeQuestions.forEach((q,i)=>{
+    const r = state.results[i];
+    if(q.type === "mc"){
+      r.status = r.userAnswer === q.answer ? "correct" : "incorrect";
+    } else if(q.type === "tf"){
+      r.status = r.userAnswer === q.answer ? "correct" : "incorrect";
+    } else if(q.type === "id"){
+      r.status = matchesAccept(r.userAnswer, q.accept) ? "correct" : "incorrect";
+    } else if(q.type === "enum"){
+      const graded = gradeEnum(q, r.userAnswer);
+      r.status = graded.status;
+      r.correctCount = graded.correctCount;
+      r.total = graded.total;
+      r.hitIdxs = graded.hitIdxs;
+    }
+    r.checked = true;
+  });
+
+  state.allChecked = true;
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+render();
+</script>
+</body>
+</html>
