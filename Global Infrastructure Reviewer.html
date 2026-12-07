@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Infrastructure Reviewer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f2fc;--card:#fff;--ink:#14213d;--mut:#5a6b85;--line:#cbdaec;--acc:#ffb703;--blue:#2a5bd7;--ok:#1f9d55;--okb:#dff5e8;--no:#d64045;--nob:#fde4e4;--am:#c98300;--amb:#fff1cf;--side:#14213d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--card:#17233a;--ink:#e8eefb;--mut:#93a4c3;--line:#2a3a5a;--okb:#12392a;--nob:#42191b;--amb:#3f3010;--side:#0a111f;--blue:#7ea2ff}}
+:root[data-theme=dark]{--bg:#0e1626;--card:#17233a;--ink:#e8eefb;--mut:#93a4c3;--line:#2a3a5a;--okb:#12392a;--nob:#42191b;--amb:#3f3010;--side:#0a111f;--blue:#7ea2ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(ellipse 60% 30% at 80% 0,rgba(255,183,3,.14),transparent),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;background-attachment:fixed}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);align-items:start}
+aside{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow-y:auto;background:var(--side);color:#fff;padding:18px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;gap:10px;align-items:center}.brand b{display:block;font-size:17px}.brand small{color:#9fb2d4;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.04em}
+.mod{font-size:13px;color:#c8d6ee;border-left:3px solid var(--acc);padding-left:8px}
+.pg{font:500 12px "IBM Plex Mono",monospace;color:#9fb2d4}.bar{height:6px;background:#26375a;border-radius:9px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.b{font:600 14px inherit;font-family:inherit;border:1.5px solid #3a4f7c;background:transparent;color:#fff;border-radius:10px;padding:10px;cursor:pointer}.b:hover{background:#22345a}
+.b.pri{background:var(--acc);border-color:var(--acc);color:#14213d}.b.pri:hover{background:#ffc83d}.b:disabled{opacity:.45;cursor:default}
+.score{background:#22345a;border-radius:10px;padding:10px;text-align:center}.score b{display:block;font-size:22px;color:var(--acc)}.score span{font-size:12px;color:#c8d6ee}
+aside h4{margin:4px 0 0;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#9fb2d4}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px}
+.nav button{height:34px;border-radius:8px;border:1.5px solid #3a4f7c;background:transparent;color:#c8d6ee;font:500 12px "IBM Plex Mono",monospace;cursor:pointer}
+.nav button:hover{border-color:#fff}.nav .d{background:#2d4478;color:#fff}.nav .g{background:var(--ok);border-color:var(--ok);color:#fff}.nav .r{background:var(--no);border-color:var(--no);color:#fff}.nav .y{background:#f5a800;border-color:#f5a800;color:#14213d}
+main{padding:26px clamp(14px,4vw,40px) 80px;max-width:860px;width:100%;box-sizing:border-box}
+.eye{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--am);margin:0}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:4px 0 6px}#md{color:var(--mut);margin:0 0 14px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#tabs button{font:600 13px "Space Grotesk",sans-serif;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bn{position:sticky;top:10px;z-index:5;background:var(--acc);color:#14213d;font-weight:600;padding:12px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.2);margin-bottom:12px}
+.div{display:flex;align-items:center;gap:12px;margin:30px 0 14px}.div::before,.div::after{content:"";flex:1;border-top:2px dashed var(--line)}.div span{background:var(--ink);color:var(--bg);font-weight:700;padding:5px 14px;border-radius:99px;font-size:14px}.div i{order:3;font:500 12px "IBM Plex Mono",monospace;color:var(--mut);font-style:normal}.div::after{order:2}
+.q{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:16px 18px;margin-bottom:14px;scroll-margin-top:20px;transition:box-shadow .3s}
+.q.ok{border-left-color:var(--ok)}.q.no{border-left-color:var(--no)}.q.am{border-left-color:var(--am)}.q.flash{box-shadow:0 0 0 4px var(--acc)}
+.qh{display:flex;align-items:center;gap:10px;font:500 12px "IBM Plex Mono",monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.qh b{background:var(--blue);color:#fff;border-radius:7px;padding:1px 8px;font-size:13px}
+.q p{margin:8px 0 12px;font-weight:600}
+.opts{display:grid;gap:8px}.o{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}.o:hover:not(:disabled){border-color:var(--blue)}.o b{font:500 12px "IBM Plex Mono",monospace;background:var(--line);border-radius:6px;padding:1px 7px}
+.o.sel{border-color:var(--blue);background:rgba(42,91,215,.12)}.o.right{border-color:var(--ok);background:var(--okb)}.o.wrong{border-color:var(--no);background:var(--nob)}.o:disabled{cursor:default}
+.in{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}.in:focus{outline:2px solid var(--blue);border-color:transparent}textarea.in{resize:vertical;min-height:62px}
+.fb{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:14px}.fb.ok{background:var(--okb)}.fb.no{background:var(--nob)}.fb.am{background:var(--amb)}
+@media(max-width:720px){.app{grid-template-columns:96px minmax(0,1fr)}aside{padding:12px 8px}.brand div,.mod{display:none}.b{font-size:12px;padding:8px 4px}.nav{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="app">
+<aside>
+<div class="brand"><svg viewBox="0 0 48 32" width="40"><path d="M12 28a9 9 0 0 1-1-18 12 12 0 0 1 23-2 10 10 0 0 1 2 20z" fill="#ffb703"/></svg><div><b>Global Infrastructure</b><small>CLDCOMP · WEEK 4</small></div></div>
+<div class="mod" id="sm"></div>
+<div class="pg"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+<button class="b" id="sh">Shuffle</button><button class="b pri" id="ck">Check All Answers</button><button class="b" id="rt">Retry</button>
+<div class="score" id="sc" hidden></div>
+<h4>Items</h4><div class="nav" id="nav"></div>
+</aside>
+<main><p class="eye">Study reviewer</p><h1 id="mt"></h1><p id="md"></p><div id="tabs"></div><div class="bn" id="bn" hidden></div><div id="list"></div></main>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const rnd=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const M=(q,...o)=>({t:"m",q,o}),T=(q,a,n)=>({t:"t",q,a,n}),I=(q,a)=>({t:"i",q,a:a.split("|")}),E=(q,a)=>({t:"e",q,a:a.split(";").map(s=>s.split("|"))});
+const L={m:"Multiple Choice",t:"True or False",i:"Identification",e:"Enumeration"};
+const MODS=[
+{n:"Cloud Infrastructure Components",d:"What cloud infrastructure is and its four main components.",it:[
+M("Cloud infrastructure is best described as…","The foundational framework for deploying and managing cloud services and applications","A single physical server in one office","A billing policy for software licenses","A desktop operating system"),
+M("Cloud infrastructure delivers which range of resources over the internet?","Compute, storage and networking resources","Printing, scanning and faxing resources","Only email resources","Only physical hardware"),
+M("Which component is made of multiple subnetworks that are then used to build VLANs?","Network","Storage","Virtualization","Hardware"),
+M("Which component consists of servers, storage arrays, backup equipment, firewalls and load balancers that may be dispersed over several places?","Hardware","Network","Virtualization","Storage"),
+M("Running a computer system as a virtual instance in a layer separate from the actual hardware is called…","Virtualization","Load balancing","Caching","Provisioning"),
+M("Storage space is decoupled from hardware systems through ___ so users can access it as cloud storage.","virtualization","firewalls","subnetworks","backup tapes"),
+T("The hardware of a cloud network must all sit in one single location.",false,"The physical components may be dispersed over several different places."),
+T("In virtualization, the guest operating system, libraries and programs are distinct from the host operating system running below.",true),
+I("What does VLAN stand for?","virtual local area network|virtual local area networks|virtual lan"),
+I("The operating system that runs below the guest system is called the ___ operating system.","host"),
+E("Name the four main components of cloud infrastructure.","network;hardware;virtualization;storage"),
+E("List the hardware items named in the lecture.","servers|server;storage arrays|storage array;backup equipment;switches|switch;routers|router;firewalls|firewall;load balancers|load balancer")]},
+{n:"Infrastructure Management",d:"Basic requirements for effective cloud infrastructure management.",it:[
+M("Which set of goals does cloud infrastructure management aim to ensure?","Scalability, integration, security and cost-efficiency","Latency, hardware sales and offline access","Manual billing and fixed capacity","Isolation from all users"),
+M("Which requirement covers pricing, implementation, billing and policy development?","Service Management","Reporting and Visibility","Data Center Management Tools","Interfaces for Users, Admins and Developers"),
+M("Which requirement demands 24/7 availability and protection against data loss, malware and phishing?","Reliability, Availability and Security","Service Management","Reporting and Visibility","Data Center Management Tools"),
+M("Which requirement says traditional tools for billing, security and provisioning remain essential and should be integrated?","Data Center Management Tools","Service Management","Reporting and Visibility","Reliability, Availability and Security"),
+M("Self-service interfaces, unified admin access and standard APIs belong to which requirement?","Interfaces for Users, Admins and Developers","Service Management","Reporting and Visibility","Data Center Management Tools"),
+M("Real-time monitoring for compliance, SLAs, billing and security belongs to which requirement?","Reporting and Visibility","Service Management","Reliability, Availability and Security","Data Center Management Tools"),
+T("Cloud systems must remain operational even during component failures.",true),
+T("Self-service interfaces reduce adoption and increase costs.",false,"They boost adoption and reduce costs."),
+I("What does SLA stand for?","service level agreement|service level agreements|service-level agreement"),
+I("Developers should be supported via standard ___.","apis|api|application programming interfaces"),
+E("Name the five basic requirements for effective cloud infrastructure management.","service management;reliability availability and security|reliability|availability|security;data center management tools|data center tools;interfaces for users admins and developers|interfaces|user interfaces;reporting and visibility|reporting|visibility"),
+E("Name the three threats cloud systems must be secured against.","data loss;malware;phishing")]},
+{n:"Regions, AZs and Edge Locations",d:"The three layers of global cloud infrastructure and their examples.",it:[
+M("Which is a geographical area containing multiple data centers, isolated from other such areas?","Region","Availability Zone","Edge Location","Subnet"),
+M("Which consists of one or more data centers within a region, each with independent power, cooling and networking?","Availability Zone","Region","Edge Location","Content Delivery Network"),
+M("Which are smaller data centers that cache content closer to users to improve performance?","Edge Locations","Regions","Availability Zones","Backup Vaults"),
+M("Why can users choose a region closest to their customers?","To reduce latency","To increase billing","To avoid virtualization","To share one power source"),
+M("Which is an example of an AWS Availability Zone in US East (N. Virginia)?","us-east-1a","us-east-1","eu-west-1","ap-southeast-1"),
+M("AWS CloudFront and Azure Front Door are used for…","Content delivery networks (CDNs)","Disaster recovery","Identity management","Relational databases"),
+T("Regions are isolated from each other to ensure high availability and fault tolerance.",true),
+T("Edge locations are larger than regions and host the core databases.",false,"Edge locations are smaller data centers that cache content near users."),
+T("Distributing workloads across multiple AZs enables high availability.",true),
+I("What does CDN stand for?","content delivery network|content delivery networks"),
+I("What does PoP stand for in Google Cloud CDN Edge PoPs?","points of presence|point of presence"),
+I("Which location is the AWS region eu-west-1?","ireland"),
+E("Name the three divisions of global cloud infrastructure.","regions|region;availability zones|availability zone|azs|az;edge locations|edge location|edge"),
+E("Name the three AWS regions (by code or location) listed in the lecture.","us-east-1|n virginia|virginia;eu-west-1|ireland;ap-southeast-1|singapore"),
+E("Name the three Azure regions listed in the lecture.","east us;west europe;southeast asia")]},
+{n:"Services and Categories",d:"Core cloud service categories and example services by provider.",it:[
+M("Which is an AWS compute service?","Lambda","S3","Route 53","DynamoDB"),
+M("Which is a Google Cloud compute service?","Compute Engine","Cloud Storage","Bigtable","Cloud DNS"),
+M("Blob Storage, File Storage and Disk Storage are services of which provider?","Azure","AWS","Google Cloud","VMware"),
+M("Which is a networking service?","Route 53","EBS","Aurora","KMS"),
+M("Which is a database service?","DynamoDB","EFS","Shield","ExpressRoute"),
+M("Which is a security and identity service?","KMS","Cloud DNS","Persistent Disks","CosmosDB"),
+T("AWS CloudFront is listed under networking services.",true),
+T("Google Cloud Bigtable and Firestore are listed as storage services.",false,"They are listed under database services."),
+T("Cloud SQL is a Google Cloud database service.",true),
+I("EC2, Lambda, ECS and EKS belong to which service category?","compute services|compute"),
+I("S3, EBS and EFS belong to which service category?","storage services|storage"),
+I("Azure SQL and CosmosDB belong to which service category?","database services|database"),
+E("Name the five core cloud service categories.","compute services|compute;storage services|storage;networking services|networking;database services|database;security and identity services|security and identity|security"),
+E("List the AWS compute services in the lecture.","ec2;lambda;ecs;eks"),
+E("List the AWS database services in the lecture.","rds;dynamodb;aurora")]},
+{n:"Global Infrastructure Considerations",d:"High availability, latency, and data sovereignty.",it:[
+M("What improves availability according to the lecture?","Distributing workloads across multiple AZs","Using a single data center","Disabling backups","Keeping all data in one region"),
+M("How do regions help prevent total service failures?","By letting businesses deploy applications in different geographic areas","By merging all data centers","By removing failover","By caching on one server"),
+M("Which includes backup and failover solutions?","Disaster recovery strategies","Latency tuning","Compliance audits","Edge caching"),
+M("What reduces response times for end-users?","Using edge locations","Using one distant region","Removing CDNs","Disabling caching"),
+M("Which consideration deals with GDPR and CCPA?","Data Sovereignty and Compliance","High Availability","Latency Optimization","Hardware Procurement"),
+M("GDPR is cited as a data law in which place?","Europe","California","Singapore","Australia"),
+T("Different regions follow various legal and regulatory requirements for data storage.",true),
+T("CCPA is the data law cited for Europe.",false,"GDPR is for Europe; CCPA is for California."),
+T("CDNs slow down data access but improve security.",false,"CDNs ensure quick data access."),
+I("Selecting regions closest to users minimizes network ___.","latency"),
+I("Cloud providers offer region-based ___ to address legal concerns.","controls|region-based controls"),
+I("Azure’s global infrastructure helps you get global reach with a local presence, safeguard data and promote ___.","sustainability"),
+E("Name the three considerations in global cloud infrastructure.","high availability and disaster recovery|high availability|disaster recovery;latency and performance optimization|latency|performance optimization;data sovereignty and compliance|data sovereignty|compliance"),
+E("Name three ways to cut latency and speed up access.","edge locations|edge;regions closest to users|closest region|nearest region|selecting regions;content delivery networks|cdn|cdns")]}
+];
+function inter(a){const q={m:[],t:[],i:[],e:[]};a.forEach(x=>q[x.t].push(x));const o=[];while(o.length<a.length)"mtie".split("").forEach(t=>q[t].length&&o.push(q[t].shift()));return o}
+const S=MODS.map((m,mi)=>{m.it.forEach((x,i)=>{x.id=mi+"_"+i;if(x.t=="m")x.ord=rnd(x.o.map((_,k)=>k))});return{ans:{},order:inter(m.it),g:false,ck:false,res:{}}});
+let cur=0,tm;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const nz=s=>s.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\b(the|a|an|of)\b/g," ").replace(/\s+/g," ").trim();
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]}
+function fm(u,a){u=nz(u);a=nz(a);if(!u||!a)return false;if(u===a)return true;
+if(a.length>2&&u.length<=a.length*2.5+12&&(" "+u+" ").includes(" "+a+" "))return true;
+if(u.length>=a.length*.7&&a.includes(u))return true;
+return lev(u,a)<=(a.length>=10?2:a.length>=5?1:0)}
+const parts=v=>v.split(/[,;\n]+/).map(s=>s.replace(/^\s*(\d+[.)]|[-•*])\s*/,"")).filter(s=>s.trim());
+function grade(x,v){
+if(x.t=="m")return v===0?1:0;
+if(x.t=="t")return v===(x.a?1:0)?1:0;
+if(x.t=="i")return x.a.some(a=>fm(v,a))?1:0;
+const ps=parts(v),used=new Set();let c=0;
+x.a.forEach(al=>{const k=ps.findIndex((p,j)=>!used.has(j)&&al.some(a=>fm(p,a)));if(k>=0){used.add(k);c++}});return c/x.a.length}
+const ansd=(x,s)=>{const a=s.ans[x.id];return x.t=="m"||x.t=="t"?a!==undefined:!!(a||"").trim()};
+const ansText=x=>x.t=="m"?x.o[0]:x.t=="t"?(x.a?"True":"False"):x.t=="i"?x.a[0]:x.a.map(a=>a[0]).join(", ");
+function card(x,n,s){
+const a=s.ans[x.id],ck=s.ck,r=s.res[x.id],dis=ck?"disabled":"";let b="";
+if(x.t=="m")b=x.ord.map((k,j)=>`<button class="o${a===k?" sel":""}${ck&&k==0?" right":""}${ck&&a===k&&k!=0?" wrong":""}" data-id="${x.id}" data-v="${k}" ${dis}><b>${"ABCD"[j]}</b>${x.o[k]}</button>`).join("");
+else if(x.t=="t"){const c=x.a?1:0;b=[1,0].map(k=>`<button class="o${a===k?" sel":""}${ck&&c==k?" right":""}${ck&&a===k&&c!=k?" wrong":""}" data-id="${x.id}" data-v="${k}" ${dis}>${k?"True":"False"}</button>`).join("")}
+else if(x.t=="i")b=`<input class="in" data-id="${x.id}" value="${esc(a||"")}" placeholder="Type your answer" autocomplete="off" spellcheck="false" ${dis}>`;
+else b=`<textarea class="in" data-id="${x.id}" placeholder="List the items, separated by commas (any order)" spellcheck="false" ${dis}>${esc(a||"")}</textarea>`;
+let f="";if(ck)f=r==1?`<div class="fb ok">Correct</div>`:`<div class="fb ${r>0?"am":"no"}">${r>0?"Partly correct. ":"Not quite. "}Answer: <b>${esc(ansText(x))}</b>${x.n?"<br>"+x.n:""}</div>`;
+const st=ck?(r==1?"ok":r>0?"am":"no"):"";
+return `<section class="q ${st}" id="q-${x.id}"><div class="qh"><b>${n}</b><span>${L[x.t]}</span></div><p>${x.q}</p><div class="${x.t=="m"||x.t=="t"?"opts":""}">${b}</div>${f}</section>`}
+function render(){
+const s=S[cur],cn={};let h="",last="";
+s.order.forEach(x=>cn[x.t]=(cn[x.t]||0)+1);
+s.order.forEach((x,i)=>{if(s.g&&x.t!=last){last=x.t;h+=`<div class="div"><span>${L[x.t]}</span><i>${cn[x.t]} items</i></div>`}h+=card(x,i+1,s)});
+$("list").innerHTML=h;nav();head()}
+function nav(){const s=S[cur];$("nav").innerHTML=s.order.map((x,i)=>{const r=s.res[x.id];const c=s.ck?(r==1?"g":r>0?"y":"r"):ansd(x,s)?"d":"";return `<button class="${c}" data-id="${x.id}" title="Item ${i+1}">${i+1}</button>`}).join("")}
+function head(){const s=S[cur],t=s.order.length,d=s.order.filter(x=>ansd(x,s)).length;
+$("pt").textContent=d+" / "+t+" answered";$("pb").style.width=100*d/t+"%";$("ck").disabled=s.ck;
+const sc=$("sc");if(s.ck){const v=s.order.reduce((a,x)=>a+s.res[x.id],0);sc.hidden=false;sc.innerHTML=`<b>${Math.round(v*10)/10} / ${t}</b><span>${Math.round(100*v/t)}% score</span>`}else sc.hidden=true}
+function setMod(i){cur=i;const m=MODS[i];$("mt").textContent=m.n;$("md").textContent=m.d;$("sm").textContent="Module "+(i+1)+": "+m.n;
+$("tabs").innerHTML=MODS.map((m,k)=>`<button class="${k==i?"on":""}" data-m="${k}">${k+1}. ${m.n}</button>`).join("");
+$("bn").hidden=true;render();window.scrollTo({top:0})}
+function banner(t){const b=$("bn");b.textContent=t;b.hidden=false;clearTimeout(tm);tm=setTimeout(()=>b.hidden=true,5500)}
+function jump(id,blk){const e=$("q-"+id);if(!e)return;e.scrollIntoView({behavior:"smooth",block:blk||"start"});e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),1600)}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".o");if(!b||b.disabled)return;S[cur].ans[b.dataset.id]=+b.dataset.v;
+b.parentNode.querySelectorAll(".o").forEach(o=>o.classList.toggle("sel",o==b));nav();head()});
+$("list").addEventListener("input",e=>{S[cur].ans[e.target.dataset.id]=e.target.value;nav();head()});
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)jump(b.dataset.id)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMod(+b.dataset.m)});
+$("sh").onclick=()=>{const s=S[cur];s.g=true;s.order=[..."mtie"].flatMap(t=>rnd(MODS[cur].it.filter(x=>x.t==t)));render();window.scrollTo({top:0,behavior:"smooth"})};
+$("rt").onclick=()=>{const s=S[cur];s.ans={};s.res={};s.ck=false;$("bn").hidden=true;render();window.scrollTo({top:0,behavior:"smooth"})};
+$("ck").onclick=()=>{const s=S[cur],left=s.order.filter(x=>!ansd(x,s));
+if(left.length){const i=s.order.indexOf(left[0])+1;banner(left.length+" item"+(left.length>1?"s":"")+" still unanswered. Finish everything before checking. Jumping to item "+i+".");jump(left[0].id,"center");return}
+s.order.forEach(x=>s.res[x.id]=grade(x,s.ans[x.id]));s.ck=true;render();
+const v=s.order.reduce((a,x)=>a+s.res[x.id],0);banner("Checked! You scored "+Math.round(v*10)/10+" out of "+s.order.length+". Green is correct, amber is partial, red is wrong.")};
+setMod(0);
+</script></body></html>
