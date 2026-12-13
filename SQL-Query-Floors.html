@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}[hidden]{display:none!important}</style>
+<title>SQL Query Floors</title>
+<meta name="claude:search" content="A study game for SQL statements. Climb floors of questions on CREATE, ALTER, INSERT, UPDATE, DELETE, TRUNCATE, DROP, foreign keys, GRANT, REVOKE, SELECT, GROUP BY and JOIN, using a hotel reservation schema and placeholder values instead of sample data. Multiple choice, build-the-query and a timed category blitz. Also known as an SQL quiz or MySQL reviewer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* Layout concept: a hotel tower. Floors stack as key-tag rows, the question screen is one card at a time, the schema is a pull-up reference sheet. */
+  --bg:#eef1f6; --surface:#ffffff; --surface-2:#e3e8f1; --ink:#15213b; --ink-soft:#4a5977; --line:#cbd3e2;
+  --brass:#b57b12; --brass-text:#85560a; --brass-bg:#f6e6c2; --brass-ink:#4f3304;
+  --good:#1b7f53; --good-bg:#d8f0e3; --bad:#bf3449; --bad-bg:#f8dce0; --code-bg:#f3f5fa;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1424; --surface:#151e35; --surface-2:#1e2945; --ink:#e7ebf5; --ink-soft:#9aa8c6; --line:#2b3858;
+    --brass:#e3ac45; --brass-text:#e3ac45; --brass-bg:#3b2f13; --brass-ink:#f5d490;
+    --good:#4cc790; --good-bg:#11382a; --bad:#f2788a; --bad-bg:#43202b; --code-bg:#0f1730;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1424; --surface:#151e35; --surface-2:#1e2945; --ink:#e7ebf5; --ink-soft:#9aa8c6; --line:#2b3858;
+  --brass:#e3ac45; --brass-text:#e3ac45; --brass-bg:#3b2f13; --brass-ink:#f5d490;
+  --good:#4cc790; --good-bg:#11382a; --bad:#f2788a; --bad-bg:#43202b; --code-bg:#0f1730;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
+
+/* home */
+.eyebrow{margin:0 0 6px;font:700 .72rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass-text)}
+.hero h1{font-size:clamp(2rem,6vw,2.9rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.lede{margin:10px 0 0;color:var(--ink-soft);max-width:60ch}
+.rules{margin:6px 0 0;color:var(--ink-soft);font-size:.9rem;max-width:60ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 14px}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.92rem}
+.toggle input{width:18px;height:18px;accent-color:var(--brass)}
+.tally{margin-left:auto;font:500 .85rem var(--f-mono);color:var(--ink-soft)}
+.tower{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.floor{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.floor:hover{border-color:var(--brass)}
+.tag{position:relative;width:44px;height:56px;border-radius:8px 8px 10px 10px;background:var(--brass-bg);color:var(--brass-ink);border:1.5px solid var(--brass);display:grid;place-items:end center;padding-bottom:7px;font:800 1.05rem var(--f-display)}
+.tag::before{content:"";position:absolute;top:6px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.floor.top{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.floor.top .tag::before{background:var(--ink)}
+.fname{display:block;font:700 1.12rem var(--f-display);letter-spacing:-.01em}
+.blurb{display:block;font-size:.88rem;color:var(--ink-soft)}
+.floor.top .blurb{color:inherit;opacity:.8}
+.kws{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.kw{font:500 .68rem var(--f-mono);padding:2px 6px;border-radius:5px;background:var(--surface-2);color:var(--ink-soft)}
+.floor.top .kw{background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg)}
+.meta{display:grid;gap:2px;justify-items:end;font:500 .72rem var(--f-mono);color:var(--ink-soft)}
+.floor.top .meta{color:inherit;opacity:.85}
+.stars{letter-spacing:2px;font-size:1.05rem;color:var(--line)}
+.stars .on{color:var(--brass)}
+@media (max-width:520px){.floor{grid-template-columns:auto minmax(0,1fr)}.meta{grid-column:2;justify-items:start;display:flex;gap:10px;align-items:center}}
+
+/* buttons */
+.btn{font-weight:700;font-size:.95rem;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover:not(:disabled){border-color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* quiz chrome */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.where{flex:1;min-width:0;font:700 1rem var(--f-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud{margin-bottom:14px}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--brass);transition:width .25s}
+.hudrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font:500 .82rem var(--f-mono);color:var(--ink-soft)}
+.hudrow .sp{margin-left:auto}
+.hearts{letter-spacing:3px;color:var(--bad);font-size:1rem}
+.hearts .lost{color:var(--line)}
+.score b{color:var(--ink)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.prompt{margin:0 0 12px;font-size:1.08rem;font-weight:500;line-height:1.45}
+.code{margin:0 0 14px;font:.86rem/1.55 var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink-soft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt .k{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:6px;font:700 .72rem var(--f-mono);color:var(--ink-soft)}
+.opt .tx{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.opt.mono .tx{font:500 .84rem/1.5 var(--f-mono)}
+.opt.good{border-color:var(--good);background:var(--good-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.dim{opacity:.55}
+
+.slots{min-height:58px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1.5px dashed var(--line);border-radius:10px;background:var(--code-bg)}
+.slots.good{border:1.5px solid var(--good);background:var(--good-bg)}
+.slots.bad{border:1.5px solid var(--bad);background:var(--bad-bg)}
+.slots .hint{color:var(--ink-soft);font-size:.88rem;padding-inline:4px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{font:500 .84rem var(--f-mono);padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;text-align:left}
+.chip:hover:not(:disabled){border-color:var(--ink-soft)}
+.chip.placed{border-color:var(--brass);background:var(--brass-bg);color:var(--brass-ink)}
+.chip.used{opacity:.25}
+.chip:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line)}
+.fb.good{border-color:var(--good);background:var(--good-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb p{margin:6px 0 0}
+.fb .lbl{font:700 .7rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:10px 0 4px}
+.fb .code{margin:0}
+.fb .btn{margin-top:12px}
+
+/* blitz */
+.item{margin:6px 0 16px;padding:22px 14px;text-align:center;font:500 clamp(1rem,3.6vw,1.25rem)/1.4 var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat{padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left}
+.cat:hover:not(:disabled){border-color:var(--ink-soft)}
+.cat:disabled{cursor:default;color:var(--ink)}
+.cat b{display:block;font:700 1.1rem var(--f-mono)}
+.cat span{font-size:.8rem;color:var(--ink-soft)}
+.cat.good{border-color:var(--good);background:var(--good-bg)}
+.cat.bad{border-color:var(--bad);background:var(--bad-bg)}
+.cat .k{float:right;font:700 .72rem var(--f-mono);color:var(--ink-soft)}
+.note{margin:12px 0 0;min-height:1.5em;font-size:.88rem;color:var(--ink-soft)}
+
+/* result */
+.result h2{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
+.result .stars{font-size:1.6rem;margin:6px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.stat{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--code-bg)}
+.stat b{display:block;font:700 1.25rem var(--f-display)}
+.stat span{font-size:.78rem;color:var(--ink-soft)}
+.missed{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.missed li{padding:12px;border:1px solid var(--line);border-radius:10px}
+.missed p{margin:0 0 6px;font-weight:500}
+.missed .code{margin:6px 0}
+.missed small{display:block;color:var(--ink-soft);font-size:.86rem}
+.h3{margin:0 0 8px;font:700 .72rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.endactions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* schema sheet */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(8,13,26,.6);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.panel{width:100%;max-width:600px;max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.panel h2{flex:1;font-size:1.3rem}
+.panel p{margin:0 0 12px;color:var(--ink-soft);font-size:.9rem}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.tbl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--code-bg);min-width:0}
+.tbl h3{margin:0 0 6px;font:700 .95rem var(--f-mono)}
+.col{display:flex;gap:8px;justify-content:space-between;font:.8rem/1.7 var(--f-mono)}
+.col i{font-style:normal;color:var(--brass-text);font-weight:700;font-size:.7rem;white-space:nowrap}
+
+@media (prefers-reduced-motion:no-preference){
+  .shake{animation:shake .32s}
+  @keyframes shake{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+}
+@media (prefers-reduced-motion:reduce){.bar>span{transition:none}}
+</style>
+
+<div class="wrap"><div id="app"></div></div>
+
+<div id="schema" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="schema-title">
+    <header><h2 id="schema-title">Hotel schema</h2><button class="btn alt sm" id="schema-close" type="button">Close</button></header>
+    <p>Table and column names only. Values in the questions are placeholders: &lt;value&gt; is any value, &lt;id&gt; is a key value, &lt;n&gt; is a number.</p>
+    <div class="tables" id="schema-tables"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+var $=function(s,r){return (r||document).querySelector(s);};
+function h(tag,attrs){
+  var e=document.createElement(tag),kids=[].slice.call(arguments,2);
+  for(var k in (attrs||{})){
+    var v=attrs[k]; if(v===false||v==null) continue;
+    if(k==='class') e.className=v;
+    else if(k==='text') e.textContent=v;
+    else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  (function add(list){list.forEach(function(c){
+    if(Array.isArray(c)) return add(c);
+    if(c==null||c===false) return;
+    e.append(c.nodeType?c:document.createTextNode(String(c)));
+  });})(kids);
+  return e;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a,n){return shuffle(a).slice(0,n);}
+
+var KEY='sqlfloors.v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+var store=load();
+if(!store.best) store.best={};
+if(typeof store.practice!=='boolean') store.practice=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+
+/* ---------- question builders ---------- */
+function mc(q,ok,bad,why,o){o=o||{};return {t:'mc',q:q,ok:ok,bad:bad,why:why,code:o.code,mono:o.mono};}
+function bd(q,tokens,extra,why){return {t:'bd',q:q,tokens:tokens,extra:extra,why:why};}
+
+/* ---------- content ---------- */
+var FLOORS=[
+{id:'f1',n:1,name:'Create it',blurb:'Databases, tables and data types',kw:['CREATE DATABASE','USE','CREATE TABLE','VARCHAR','DECIMAL'],qs:[
+ mc('Which statement creates a new database?','CREATE DATABASE db_hotel;',['NEW DATABASE db_hotel;','MAKE DATABASE db_hotel;','CREATE db_hotel DATABASE;'],'CREATE DATABASE followed by the name. The pattern is always CREATE <object type> <name>.',{mono:true}),
+ mc('The database exists. Which statement makes it the active one, so the tables you create next go inside it?','USE db_hotel;',['OPEN db_hotel;','SELECT db_hotel;','SET DATABASE db_hotel;'],'USE <database> switches the active database. Run it before CREATE TABLE.',{mono:true}),
+ bd('Build the statement that creates a table named Rooms with an integer primary key called RoomID.',['CREATE TABLE','Rooms','(','RoomID INT PRIMARY KEY',');'],['CREATE DATABASE','INSERT INTO'],'CREATE TABLE <name> ( <column> <type> <constraint> );'),
+ mc('Fill the blank so the ID goes up by itself for every new row.','AUTO_INCREMENT',['AUTO_NUMBER','INCREMENT','SERIAL_KEY'],'AUTO_INCREMENT is the MySQL keyword. It is normally paired with INT PRIMARY KEY.',{code:'Guest_ID INT ______ PRIMARY KEY',mono:true}),
+ mc('Which data type fits short text of up to 50 characters, such as a first name?','VARCHAR(50)',['INT','DATE','DECIMAL(50)'],'VARCHAR(n) stores variable-length text up to n characters.',{mono:true}),
+ mc('Which data type fits a price with two decimal places?','DECIMAL(10,2)',['INT','VARCHAR(10)','DATE'],'DECIMAL(10,2) means up to 10 digits in total, 2 of them after the decimal point. INT would drop the cents.',{mono:true}),
+ mc('Which data type stores a calendar date such as a check-in date?','DATE',['VARCHAR(5)','DECIMAL(8,2)','BOOLEAN'],'DATE holds year, month and day in the form YYYY-MM-DD.',{mono:true}),
+ mc('Which statement shows the columns and data types of a table?','DESCRIBE Rooms;',['SHOW Rooms;','LIST Rooms;','SELECT STRUCTURE Rooms;'],'DESCRIBE <table>; (or DESC) lists each column, its type and its key. SHOW TABLES; lists the tables.',{mono:true})
+]},
+{id:'f2',n:2,name:'Keys and rules',blurb:'Primary key, foreign key and column constraints',kw:['PRIMARY KEY','FOREIGN KEY','REFERENCES','NOT NULL','UNIQUE','DEFAULT'],qs:[
+ mc('Which constraint makes every row in a table uniquely identifiable?','PRIMARY KEY',['FOREIGN KEY','DEFAULT','NOT NULL'],'A primary key value can never repeat and can never be NULL.',{mono:true}),
+ mc('Which constraint links a column to the primary key of another table?','FOREIGN KEY',['PRIMARY KEY','UNIQUE','DEFAULT'],'A foreign key in the child table must match a key value in the parent table.',{mono:true}),
+ bd('Build the line that makes RoomID in the child table point to Rooms.',['FOREIGN KEY','(RoomID)','REFERENCES','Rooms(RoomID)'],['PRIMARY KEY','LINKS TO'],'FOREIGN KEY (<column>) REFERENCES <parent>(<key>)'),
+ mc('Reservations has a foreign key to Rooms. In which order must you create the two tables?','Rooms first, then Reservations',['Reservations first, then Rooms','Either order works','Both inside one CREATE TABLE statement'],'The parent table must already exist when the child table refers to it. Create parents first, children last.'),
+ mc('What does NOT NULL do?','Stops the column from being left empty',['Makes every value in the column different','Fills the column automatically','Hides the column from SELECT'],'A row cannot be saved unless it gives a value for a NOT NULL column (or the column has a DEFAULT).'),
+ mc('How many PRIMARY KEYs can one table have?','Only one',['One per column','Two','As many as it has foreign keys'],'A table has one primary key (it may span several columns). UNIQUE, by contrast, can be added to many columns.'),
+ mc('An INSERT leaves out a column that has a DEFAULT. What is stored in that column?','The default value',['NULL','An empty string','Nothing, the INSERT fails'],'DEFAULT supplies the value whenever none is given.'),
+ mc('In a one-to-many relationship, such as one guest making many reservations, where does the foreign key go?','In the "many" table',['In the "one" table','In both tables','In a third table that must be created first'],'The many side (the child) stores the key of the one side (the parent).')
+]},
+{id:'f3',n:3,name:'Change it',blurb:'ALTER TABLE, ADD, MODIFY, CHANGE, DROP COLUMN',kw:['ALTER TABLE','ADD','MODIFY','CHANGE','DROP COLUMN'],qs:[
+ mc('Which statement adds a new column Floor to Rooms?','ALTER TABLE Rooms ADD Floor INT;',['UPDATE TABLE Rooms ADD Floor INT;','ALTER Rooms INSERT Floor INT;','CREATE COLUMN Floor INT IN Rooms;'],'ALTER TABLE <table> ADD <column> <type>;',{mono:true}),
+ bd('Build the statement that adds an integer column Floor to Rooms.',['ALTER TABLE','Rooms','ADD','Floor INT;'],['INSERT INTO','DROP COLUMN'],'ALTER TABLE <table> ADD <column> <type>;'),
+ mc('Which ALTER TABLE option changes only the data type or size of an existing column?','MODIFY',['ADD','DROP COLUMN','RENAME TO'],'MODIFY keeps the column name and restates its definition.',{mono:true}),
+ bd('Build the statement that changes RoomNumber in Rooms to VARCHAR(20).',['ALTER TABLE','Rooms','MODIFY','RoomNumber','VARCHAR(20);'],['UPDATE','CHANGE'],'ALTER TABLE <table> MODIFY <column> <new type>;'),
+ mc('Which statement removes the column Floor from Rooms?','ALTER TABLE Rooms DROP COLUMN Floor;',['ALTER TABLE Rooms DELETE Floor;','DROP Floor FROM Rooms;','DELETE COLUMN Floor FROM Rooms;'],'Removing a column is a structure change, so it goes through ALTER TABLE ... DROP COLUMN.',{mono:true}),
+ mc('Which statement renames the column RoomStatus to Status?','ALTER TABLE Rooms CHANGE RoomStatus Status VARCHAR(20);',['ALTER TABLE Rooms MODIFY RoomStatus Status;','ALTER TABLE Rooms RENAME RoomStatus Status;','UPDATE Rooms SET RoomStatus = Status;'],'CHANGE <old name> <new name> <type>. MySQL 8 also accepts RENAME COLUMN <old> TO <new>.',{mono:true}),
+ mc('What must CHANGE include that MODIFY does not?','The old column name and the new column name',['A WHERE clause','The table\'s primary key','A FOREIGN KEY'],'MODIFY keeps the name. CHANGE lists the old name, then the new name, then the type.'),
+ mc('Which statement adds a foreign key to a table that already exists?','ALTER TABLE Reservations ADD FOREIGN KEY (RoomID) REFERENCES Rooms(RoomID);',['UPDATE Reservations SET FOREIGN KEY (RoomID);','ALTER TABLE Reservations MODIFY FOREIGN KEY RoomID;','INSERT INTO Reservations FOREIGN KEY (RoomID);'],'ADD FOREIGN KEY works the same way as it does inside CREATE TABLE, but through ALTER TABLE.',{mono:true}),
+ mc('What does ALTER TABLE change?','The structure of the table (columns and constraints)',['The rows stored in the table','The permissions of a user','The contents of one cell'],'ALTER is DDL. To change row values use UPDATE.')
+]},
+{id:'f4',n:4,name:'Add, edit, remove rows',blurb:'INSERT, UPDATE and DELETE with a WHERE clause',kw:['INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','WHERE'],qs:[
+ bd('Build the statement that adds one row to Rooms, filling only RoomNumber.',['INSERT INTO','Rooms','(RoomNumber)','VALUES','(<value>);'],['SET','UPDATE'],'INSERT INTO <table> (<columns>) VALUES (<values>);'),
+ mc('Which statement changes the price of one selected room?','UPDATE Rooms SET PricePerNight = <n> WHERE RoomID = <id>;',['UPDATE Rooms WHERE RoomID = <id> SET PricePerNight = <n>;','UPDATE Rooms PricePerNight = <n> WHERE RoomID = <id>;','CHANGE Rooms SET PricePerNight = <n> WHERE RoomID = <id>;'],'UPDATE <table> SET <column> = <value> WHERE <condition>; The order is fixed: SET comes before WHERE.',{mono:true}),
+ mc('What happens if you run UPDATE without a WHERE clause?','Every row in the table is changed',['Nothing changes','Only the first row is changed','The statement is always refused'],'Without WHERE the statement applies to all rows. MySQL Workbench safe-update mode may block it, but the server itself would run it.'),
+ bd('Build the statement that sets one payment\'s status.',['UPDATE','Payments','SET','PaymentStatus = <value>','WHERE','PaymentID = <id>;'],['FROM','INSERT INTO'],'UPDATE <table> SET <column> = <value> WHERE <key> = <id>;'),
+ mc('Which statement deletes one selected payment?','DELETE FROM Payments WHERE PaymentID = <id>;',['DELETE Payments WHERE PaymentID = <id>;','DROP FROM Payments WHERE PaymentID = <id>;','REMOVE Payments WHERE PaymentID = <id>;'],'DELETE FROM <table> WHERE <condition>; The FROM is required in MySQL.',{mono:true}),
+ mc('RoomID is AUTO_INCREMENT. Why can an INSERT leave RoomID out of its column list?','MySQL generates the value',['RoomID is optional in every table','MySQL copies the previous row\'s value','The INSERT sets it to NULL'],'AUTO_INCREMENT supplies the next number, so you list only the other columns.'),
+ mc('Which VALUES list inserts two rows in one statement?','VALUES (<row1>), (<row2>);',['VALUES (<row1>); (<row2>);','VALUES (<row1>) AND (<row2>);','VALUES <row1>, <row2>;'],'Wrap each row in its own parentheses and separate the rows with commas.',{mono:true}),
+ mc('Which INSERT fails because of a foreign key?','A Reservations row whose RoomID does not exist in Rooms',['A Rooms row with a new RoomNumber','A Guests row with an empty MiddleName','A Rooms row with a higher price'],'The foreign key rejects a child row whose parent key value does not exist.')
+]},
+{id:'f5',n:5,name:'Wipe it',blurb:'DELETE vs TRUNCATE vs DROP',kw:['DELETE','TRUNCATE','DROP TABLE','DROP DATABASE'],qs:[
+ mc('You need to remove only the rows that match a condition and keep the table. Which statement?','DELETE FROM Payments WHERE <condition>;',['TRUNCATE TABLE Payments WHERE <condition>;','DROP TABLE Payments WHERE <condition>;','REMOVE FROM Payments WHERE <condition>;'],'Only DELETE accepts a WHERE clause. TRUNCATE and DROP act on the whole table.',{mono:true}),
+ mc('Which statement empties a table of all rows, keeps the table, and restarts AUTO_INCREMENT?','TRUNCATE TABLE Payments;',['DELETE FROM Payments;','DROP TABLE Payments;','CLEAR TABLE Payments;'],'TRUNCATE is DDL. It empties the table and restarts the counter. DELETE FROM with no WHERE also removes every row, but the counter keeps going.',{mono:true}),
+ mc('Which statement removes the table itself, structure included?','DROP TABLE Payments;',['TRUNCATE TABLE Payments;','DELETE FROM Payments;','ALTER TABLE Payments DELETE;'],'DROP removes the table definition and all its rows.',{mono:true}),
+ mc('Which of these can never take a WHERE clause?','TRUNCATE',['DELETE','UPDATE','SELECT'],'TRUNCATE always empties the whole table.',{mono:true}),
+ bd('Build the statement that empties Payments but keeps the table.',['TRUNCATE','TABLE','Payments;'],['DROP','DELETE','FROM'],'TRUNCATE TABLE <table>;'),
+ bd('Build the statement that deletes one selected payment.',['DELETE FROM','Payments','WHERE','PaymentID = <id>;'],['TRUNCATE TABLE','SET'],'DELETE FROM <table> WHERE <key> = <id>;'),
+ mc('Which statement removes the entire database?','DROP DATABASE db_hotel;',['DELETE DATABASE db_hotel;','TRUNCATE DATABASE db_hotel;','REMOVE DATABASE db_hotel;'],'DROP works on databases as well as tables.',{mono:true}),
+ mc('DROP TABLE Rooms; fails because Reservations has a foreign key to Rooms. What fixes it?','Drop (or empty) Reservations first',['Add a WHERE to the DROP','Use UPDATE instead','Run USE again'],'A parent table cannot be dropped or truncated while a child table still refers to it. Remove the child first.'),
+ mc('What does DELETE FROM Payments; (no WHERE) do?','Removes every row but keeps the table',['Removes nothing','Removes the table','Removes only the last row'],'Without WHERE the statement applies to all rows. Always check the WHERE on DELETE and UPDATE.')
+]},
+{id:'f6',n:6,name:'Permissions',blurb:'CREATE USER, GRANT and REVOKE',kw:['CREATE USER','GRANT','REVOKE','ON','TO','FROM'],qs:[
+ mc('Which statement gives a user permission to do something?','GRANT',['REVOKE','ALLOW','PERMIT'],'GRANT adds a privilege. REVOKE takes it back.',{mono:true}),
+ mc('Which statement takes a permission away?','REVOKE',['GRANT','DENY','REMOVE'],'REVOKE is the opposite of GRANT.',{mono:true}),
+ bd('Build the statement that lets a user read and add rows in the whole database.',['GRANT','SELECT, INSERT','ON','db_hotel.*','TO','<user>;'],['FROM','REVOKE'],'GRANT <privileges> ON <database>.<table> TO <user>;'),
+ bd('Build the statement that takes INSERT away from a user.',['REVOKE','INSERT','ON','db_hotel.*','FROM','<user>;'],['TO','GRANT'],'REVOKE <privileges> ON <database>.<table> FROM <user>;'),
+ mc('GRANT and REVOKE each use a different word before the user. Which pair is correct?','GRANT ... TO user, REVOKE ... FROM user',['GRANT ... FROM user, REVOKE ... TO user','Both use TO','Both use FROM'],'You grant to someone and revoke from someone.'),
+ mc('What does db_hotel.* mean in a GRANT statement?','Every table in db_hotel',['Only the first table in db_hotel','Every database on the server','Every column named db_hotel'],'The part before the dot is the database. The star after it means all tables.'),
+ mc('Which statement creates a login for a new user?','CREATE USER \'staff\'@\'localhost\' IDENTIFIED BY \'<password>\';',['NEW USER \'staff\'@\'localhost\' PASSWORD \'<password>\';','CREATE LOGIN \'staff\'@\'localhost\' WITH \'<password>\';','INSERT USER \'staff\'@\'localhost\' IDENTIFIED BY \'<password>\';'],'CREATE USER <name>@<host> IDENTIFIED BY <password>; Create the user first, then GRANT privileges.',{mono:true}),
+ mc('Which statement gives a user every permission on one database?','GRANT ALL PRIVILEGES ON db_hotel.* TO \'staff\'@\'localhost\';',['GRANT * ON db_hotel TO \'staff\'@\'localhost\';','GRANT ALL TO \'staff\'@\'localhost\' FROM db_hotel;','ALLOW ALL ON db_hotel.* TO \'staff\'@\'localhost\';'],'ALL PRIVILEGES covers every privilege on the named level.',{mono:true}),
+ mc('GRANT and REVOKE belong to which group of SQL commands?','DCL (Data Control Language)',['DDL (Data Definition Language)','DML (Data Manipulation Language)','DQL (Data Query Language)'],'DDL defines structure, DML changes rows, DQL reads rows, DCL controls access.')
+]},
+{id:'f7',n:7,name:'SELECT basics',blurb:'SELECT without any clauses',kw:['SELECT *','FROM','AS','DISTINCT'],qs:[
+ mc('Which query returns every column of every row in Rooms?','SELECT * FROM Rooms;',['SELECT ALL Rooms;','SELECT Rooms.*;','GET * FROM Rooms;'],'The star means all columns. With no WHERE, every row comes back.',{mono:true}),
+ bd('Build a query that shows only the room number and room type of every room.',['SELECT','RoomNumber, RoomType','FROM','Rooms;'],['WHERE','*'],'List the columns after SELECT, separated by commas.'),
+ mc('In SELECT RoomNumber FROM Rooms; which keyword introduces the table name?','FROM',['IN','TABLE','OF'],'FROM names the table to read.',{mono:true}),
+ mc('Which query returns exactly two columns from Guests?','SELECT FirstName, LastName FROM Guests;',['SELECT FirstName LastName FROM Guests;','SELECT FROM Guests (FirstName, LastName);','SELECT Guests FirstName, LastName;'],'Columns are separated by commas. Without the comma, MySQL reads LastName as an alias for FirstName and returns one column.',{mono:true}),
+ mc('Which keyword gives a column a different name in the result?','AS',['IS','LIKE','TO'],'SELECT PricePerNight AS Price FROM Rooms; shows the column as Price.',{mono:true}),
+ mc('Which keyword removes duplicate rows from the result?','DISTINCT',['UNIQUE','ONLY','SINGLE'],'SELECT DISTINCT RoomType FROM Rooms; lists each room type once. UNIQUE is a constraint, not a SELECT keyword.',{mono:true}),
+ mc('A SELECT has no WHERE clause. Which rows does it return?','All rows',['Only the first row','No rows','Only rows with a primary key'],'WHERE is what narrows the result. Without it you get everything.'),
+ mc('What does SELECT do to the data in the table?','Nothing, it only reads',['It changes matching rows','It deletes matching rows','It locks the table permanently'],'SELECT is read-only (DQL). Use INSERT, UPDATE or DELETE to change data.')
+]},
+{id:'f8',n:8,name:'SELECT with clauses',blurb:'WHERE, ORDER BY, LIMIT, LIKE, IN, BETWEEN',kw:['WHERE','ORDER BY','LIMIT','LIKE','IN','BETWEEN','IS NULL'],qs:[
+ bd('Build a query that lists every room with a given status.',['SELECT *','FROM Rooms','WHERE','RoomStatus = <value>;'],['ORDER BY','HAVING'],'SELECT <columns> FROM <table> WHERE <condition>;'),
+ mc('Which clause lists the most expensive rooms first?','ORDER BY PricePerNight DESC',['ORDER BY PricePerNight ASC','GROUP BY PricePerNight DESC','SORT BY PricePerNight DESC'],'ORDER BY sorts. DESC is high to low, ASC (the default) is low to high.',{mono:true}),
+ mc('Which clause returns only the first 3 rows?','LIMIT 3',['TOP 3','FIRST 3','ROWS 3'],'MySQL puts LIMIT n at the end of the query. TOP belongs to SQL Server.',{mono:true}),
+ mc('Which condition keeps values from a low number up to a high number, both included?','WHERE PricePerNight BETWEEN <a> AND <b>',['WHERE PricePerNight BETWEEN <a>, <b>','WHERE PricePerNight BETWEEN <a> TO <b>','WHERE PricePerNight IN <a> AND <b>'],'BETWEEN <a> AND <b> includes both ends.',{mono:true}),
+ mc('Which condition matches any one of several listed values?','WHERE RoomType IN (<a>, <b>)',['WHERE RoomType IN <a>, <b>','WHERE RoomType = (<a>, <b>)','WHERE RoomType IN [<a>, <b>]'],'IN takes a list in parentheses, separated by commas. It is shorthand for several OR conditions.',{mono:true}),
+ mc('Which pattern matches last names that start with C?','LastName LIKE \'C%\'',['LastName LIKE \'%C\'','LastName = \'C*\'','LastName LIKE \'C_\''],'% stands for any number of characters, so \'C%\' means C followed by anything. \'%C\' would end with C, and _ is exactly one character.',{mono:true}),
+ bd('Build a query for the 3 most expensive rooms.',['SELECT *','FROM Rooms','ORDER BY','PricePerNight DESC','LIMIT 3;'],['WHERE','GROUP BY'],'Sort first with ORDER BY, then cut the list with LIMIT.'),
+ mc('Which is the correct order of clauses in one SELECT?','SELECT, FROM, WHERE, ORDER BY, LIMIT',['SELECT, WHERE, FROM, ORDER BY, LIMIT','FROM, SELECT, WHERE, LIMIT, ORDER BY','SELECT, FROM, ORDER BY, WHERE, LIMIT'],'Full order: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Clauses you do not need are skipped but the order never changes.',{mono:true}),
+ mc('Which condition finds guests whose Email is empty (NULL)?','WHERE Email IS NULL',['WHERE Email = NULL','WHERE Email == NULL','WHERE Email IS EMPTY'],'NULL is not a value, so = never matches it. Use IS NULL or IS NOT NULL.',{mono:true}),
+ mc('Which operator means "not equal to"?','<>',['=!','!==','NOT='],'<> is the standard SQL not-equal operator. MySQL also accepts !=.',{mono:true}),
+ mc('Which condition keeps only rows that satisfy both tests?','WHERE <test1> AND <test2>',['WHERE <test1> OR <test2>','WHERE <test1>, <test2>','WHERE <test1> + <test2>'],'AND needs both tests true. OR needs at least one.',{mono:true})
+]},
+{id:'f9',n:9,name:'Group and join',blurb:'Aggregates, GROUP BY, HAVING and JOIN',kw:['COUNT','SUM','AVG','MAX','GROUP BY','HAVING','JOIN ... ON'],qs:[
+ mc('Which function counts the rows?','COUNT(*)',['TOTAL(*)','NUMBER(*)','ROWS(*)'],'COUNT(*) returns the number of rows. The five aggregate functions are COUNT, SUM, AVG, MIN and MAX.',{mono:true}),
+ mc('Which function returns the highest value in a column?','MAX(PricePerNight)',['TOP(PricePerNight)','HIGH(PricePerNight)','BIG(PricePerNight)'],'MAX gives the highest value and MIN the lowest.',{mono:true}),
+ mc('Which function adds up the values in a column?','SUM(AmountPaid)',['TOTAL(AmountPaid)','ADD(AmountPaid)','PLUS(AmountPaid)'],'SUM adds the values. COUNT only counts them.',{mono:true}),
+ mc('Which function returns the average of a column?','AVG(PricePerNight)',['MEAN(PricePerNight)','AVERAGE(PricePerNight)','MID(PricePerNight)'],'MySQL spells it AVG.',{mono:true}),
+ bd('Build a query that shows how many reservations each guest has made.',['SELECT','Guest_ID, COUNT(*)','FROM','Reservations','GROUP BY','Guest_ID;'],['WHERE','ORDER BY'],'Pick the grouping column, add an aggregate, then GROUP BY that same column.'),
+ mc('You want only the guests with more than n reservations, after grouping. Which clause filters on COUNT(*)?','HAVING COUNT(*) > <n>',['WHERE COUNT(*) > <n>','GROUP BY COUNT(*) > <n>','ORDER BY COUNT(*) > <n>'],'WHERE filters rows before they are grouped, so it cannot use an aggregate. HAVING filters the groups after GROUP BY.',{mono:true}),
+ bd('Build the query that keeps only guests with more than n reservations.',['SELECT Guest_ID, COUNT(*)','FROM Reservations','GROUP BY Guest_ID','HAVING','COUNT(*) > <n>;'],['WHERE','ORDER BY'],'HAVING goes after GROUP BY.'),
+ mc('Fill the blank so the two tables are matched on their key.','ON',['IN','BY','WITH'],'JOIN <table> ON <left key> = <right key> says which rows belong together.',{code:'SELECT ...\nFROM Guests g\nJOIN Reservations r ______ g.Guest_ID = r.Guest_ID;',mono:true}),
+ bd('Build a query that pairs each guest with their reservations.',['SELECT','g.FirstName, r.CheckInDate','FROM Guests g','JOIN Reservations r','ON','g.Guest_ID = r.Guest_ID;'],['WHERE','UNION'],'SELECT columns FROM parent JOIN child ON parent.key = child.key;'),
+ mc('Which FROM clause keeps every guest, even a guest with no reservations?','FROM Guests g LEFT JOIN Reservations r ON g.Guest_ID = r.Guest_ID',['FROM Guests g JOIN Reservations r ON g.Guest_ID = r.Guest_ID','FROM Reservations r LEFT JOIN Guests g ON g.Guest_ID = r.Guest_ID','FROM Guests g CROSS JOIN Reservations r'],'LEFT JOIN keeps every row of the table on its left, here Guests. A plain JOIN drops guests with no match.',{mono:true}),
+ mc('Which is the correct clause order when a query uses grouping?','SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT',['SELECT, FROM, GROUP BY, WHERE, HAVING, ORDER BY, LIMIT','SELECT, FROM, WHERE, HAVING, GROUP BY, ORDER BY, LIMIT','SELECT, WHERE, FROM, GROUP BY, HAVING, LIMIT, ORDER BY'],'WHERE filters rows, GROUP BY groups them, HAVING filters the groups, then ORDER BY and LIMIT.',{mono:true}),
+ mc('In FROM Guests g, what is g?','A short alias for the table name',['A column named g','A join type','A required keyword'],'An alias saves typing: g.Guest_ID means Guests.Guest_ID.')
+]}
+];
+
+var BOSS={id:'boss',n:'PH',name:'Penthouse',blurb:'12 mixed questions from every floor',kw:['all topics'],boss:true};
+
+var CATS=[
+ {id:'DDL',name:'Data Definition',note:'defines or removes structure'},
+ {id:'DML',name:'Data Manipulation',note:'changes the rows'},
+ {id:'DQL',name:'Data Query',note:'reads rows'},
+ {id:'DCL',name:'Data Control',note:'controls permissions'}
+];
+var BLITZ={id:'blitz',n:'G',name:'Lobby blitz',blurb:'60 seconds. Sort each statement into DDL, DML, DQL or DCL.',kw:['DDL','DML','DQL','DCL'],blitz:true};
+var BLITZ_ITEMS=[
+ ['CREATE DATABASE db_hotel;','DDL'],['CREATE TABLE Rooms (...);','DDL'],['ALTER TABLE Rooms ADD Floor INT;','DDL'],
+ ['ALTER TABLE Rooms MODIFY RoomNumber VARCHAR(20);','DDL'],['ALTER TABLE Rooms DROP COLUMN Floor;','DDL'],['DROP TABLE Payments;','DDL'],
+ ['DROP DATABASE db_hotel;','DDL'],['TRUNCATE TABLE Payments;','DDL'],['CREATE','DDL'],['ALTER','DDL'],['DROP','DDL'],['TRUNCATE','DDL'],
+ ['INSERT INTO Rooms (...) VALUES (...);','DML'],['UPDATE Rooms SET ... WHERE ...;','DML'],['DELETE FROM Payments WHERE ...;','DML'],
+ ['DELETE FROM Payments;','DML'],['INSERT','DML'],['UPDATE','DML'],['DELETE','DML'],
+ ['SELECT * FROM Rooms;','DQL'],['SELECT COUNT(*) FROM Reservations;','DQL'],['SELECT ... FROM Rooms WHERE ...;','DQL'],
+ ['SELECT ... GROUP BY ... HAVING ...;','DQL'],['SELECT ... JOIN ... ON ...;','DQL'],['SELECT','DQL'],
+ ['GRANT SELECT ON db_hotel.* TO ...;','DCL'],['REVOKE INSERT ON db_hotel.* FROM ...;','DCL'],['GRANT ALL PRIVILEGES ON db_hotel.* TO ...;','DCL'],['GRANT','DCL'],['REVOKE','DCL']
+].map(function(x){return {s:x[0],c:x[1]};});
+
+var SCHEMA=[
+ {t:'Guests',c:[['Guest_ID','PK'],['FirstName'],['MiddleName'],['LastName'],['Email'],['ContactNumber'],['Gender']]},
+ {t:'Rooms',c:[['RoomID','PK'],['RoomNumber'],['RoomType'],['PricePerNight'],['RoomStatus']]},
+ {t:'Reservations',c:[['ReservationID','PK'],['Guest_ID','FK to Guests'],['RoomID','FK to Rooms'],['CheckInDate'],['CheckOutDate'],['NumberOfGuests'],['TotalAmount'],['ReservationStatus']]},
+ {t:'Payments',c:[['PaymentID','PK'],['ReservationID','FK to Reservations'],['PaymentDate'],['PaymentMethod'],['PaymentStatus'],['AmountPaid']]}
+];
+
+/* ---------- state ---------- */
+var app=$('#app');
+var run=null, view='home', timer=null;
+
+function stopTimer(){ if(timer){clearInterval(timer);timer=null;} if(run&&run.adv){clearTimeout(run.adv);run.adv=null;} }
+function allQs(){ var a=[]; FLOORS.forEach(function(f){a=a.concat(f.qs);}); return a; }
+
+/* ---------- shared pieces ---------- */
+function stars(n){
+  return h('span',{class:'stars','aria-label':n+' of 3 stars'},[0,1,2].map(function(i){return h('span',{class:i<n?'on':null,text:'★'});}));
+}
+function topbar(label){
+  return h('div',{class:'topbar'},
+    h('button',{class:'btn alt sm',type:'button',onclick:home,text:'← Tower'}),
+    h('div',{class:'where',text:label}),
+    h('button',{class:'btn alt sm',type:'button',onclick:openSchema,text:'Schema'}));
+}
+function whereLabel(def){ return def.boss||def.blitz ? def.name : 'Floor '+def.n+' · '+def.name; }
+
+/* ---------- home ---------- */
+function home(){
+  stopTimer(); run=null; view='home';
+  var defs=[BOSS].concat(FLOORS.slice().reverse(),[BLITZ]);
+  var got=0; defs.forEach(function(d){ got+=(store.best[d.id]||{}).stars||0; });
+  app.replaceChildren(
+    h('header',{class:'hero'},
+      h('p',{class:'eyebrow',text:'SQL review'}),
+      h('h1',{text:'SQL Query Floors'}),
+      h('p',{class:'lede',text:'Practice the statements, not the data. Questions use the hotel table names with placeholders like <value> and <id>, so all that matters is the query.'}),
+      h('p',{class:'rules',text:'Three hearts per floor. Streaks add bonus points. Pick any floor, there is no lock.'})
+    ),
+    h('div',{class:'controls'},
+      h('label',{class:'toggle'},
+        h('input',{type:'checkbox',id:'practice',checked:store.practice,onchange:function(e){store.practice=e.target.checked;save();}}),
+        'Practice mode (no hearts)'),
+      h('button',{class:'btn alt sm',type:'button',onclick:openSchema,text:'Schema'}),
+      h('span',{class:'tally',text:got+' / '+(defs.length*3)+' stars'})
+    ),
+    h('ol',{class:'tower'},defs.map(function(d){
+      var b=store.best[d.id]||{stars:0,score:0};
+      return h('li',null,
+        h('button',{class:'floor'+(d.boss?' top':''),type:'button',onclick:function(){begin(d);}},
+          h('span',{class:'tag',text:String(d.n)}),
+          h('span',null,
+            h('span',{class:'fname',text:d.name}),
+            h('span',{class:'blurb',text:d.blurb}),
+            h('span',{class:'kws'},d.kw.map(function(k){return h('span',{class:'kw',text:k});}))),
+          h('span',{class:'meta'},stars(b.stars),b.score?h('span',{text:'Best '+b.score}):null)));
+    }))
+  );
+  window.scrollTo(0,0);
+}
+
+function begin(def){
+  if(def.blitz) return startBlitz();
+  var qs = def.boss ? pick(allQs(),12) : pick(def.qs,8);
+  startRun(def,qs,false);
+}
+function startRun(def,qs,review){
+  stopTimer();
+  run={def:def,qs:qs,i:0,hearts:3,score:0,streak:0,maxStreak:0,correct:0,missed:[],answered:false,lastOk:false,review:!!review};
+  prepare();
+}
+function prepare(){
+  var q=run.qs[run.i]; run.answered=false; view='quiz';
+  if(q.t==='mc'){
+    run.cur={opts:shuffle([{text:q.ok,ok:true}].concat(q.bad.map(function(t){return {text:t,ok:false};}))),chosen:-1};
+  }else{
+    run.cur={bank:shuffle(q.tokens.concat(q.extra).map(function(t,i){return {t:t,id:i};})),placed:[]};
+  }
+  renderQuiz();
+}
+
+/* ---------- quiz ---------- */
+function isLast(){ return run.i>=run.qs.length-1; }
+function outOfHearts(){ return run.hearts<=0 && !store.practice; }
+
+function hud(){
+  var done=run.i+(run.answered?1:0);
+  var hearts=store.practice ? h('span',{text:'Practice'}) :
+    h('span',{class:'hearts','aria-label':run.hearts+' hearts left'},[0,1,2].map(function(i){return h('span',{class:i<run.hearts?null:'lost',text:'♥'});}));
+  return h('div',{class:'hud'},
+    h('div',{class:'bar'},h('span',{style:'width:'+Math.round(done/run.qs.length*100)+'%'})),
+    h('div',{class:'hudrow'},
+      h('span',{text:'Question '+(run.i+1)+' of '+run.qs.length}),
+      hearts,
+      run.streak>=2?h('span',{text:'Streak '+run.streak}):null,
+      h('span',{class:'score sp'},'Score ',h('b',{text:String(run.score)}))));
+}
+
+function renderQuiz(){
+  var q=run.qs[run.i], c=run.cur, a=run.answered;
+  var card=h('section',{class:'card'+(a&&!run.lastOk?' shake':'')});
+  card.append(h('p',{class:'prompt',text:q.q}));
+  if(q.code) card.append(h('pre',{class:'code',text:q.code}));
+  card.append(q.t==='mc'?mcBody(q,c,a):buildBody(q,c,a));
+  if(a) card.append(feedback(q));
+  app.replaceChildren(topbar(whereLabel(run.def)+(run.review?' (review)':'')),hud(),card);
+  if(a){var nb=$('#next'); if(nb) nb.focus({preventScroll:false});}
+}
+
+function mcBody(q,c,a){
+  var list=h('div',{class:'opts',role:'group','aria-label':'Answers'});
+  c.opts.forEach(function(o,i){
+    var cls='opt'+(q.mono?' mono':'');
+    if(a){ if(o.ok) cls+=' good'; else if(i===c.chosen) cls+=' bad'; else cls+=' dim'; }
+    list.append(h('button',{class:cls,type:'button',disabled:a,onclick:function(){pickOpt(i);}},
+      h('span',{class:'k',text:String(i+1)}),h('span',{class:'tx',text:o.text})));
+  });
+  return list;
+}
+
+function buildBody(q,c,a){
+  var slots=h('div',{class:'slots'+(a?(run.lastOk?' good':' bad'):''),'aria-label':'Your query'});
+  if(!c.placed.length) slots.append(h('span',{class:'hint',text:'Tap the pieces below in order.'}));
+  c.placed.forEach(function(id){
+    var t=c.bank.filter(function(b){return b.id===id;})[0];
+    slots.append(h('button',{class:'chip placed',type:'button',disabled:a,onclick:function(){unplace(id);},text:t.t}));
+  });
+  var bank=h('div',{class:'bank'});
+  c.bank.forEach(function(b){
+    var used=c.placed.indexOf(b.id)>-1;
+    bank.append(h('button',{class:'chip'+(used?' used':''),type:'button',disabled:a||used,onclick:function(){place(b.id);},text:b.t}));
+  });
+  var none=!c.placed.length;
+  return h('div',null,slots,bank,a?null:h('div',{class:'actions'},
+    h('button',{class:'btn alt sm',type:'button',disabled:none,onclick:undo,text:'Undo'}),
+    h('button',{class:'btn alt sm',type:'button',disabled:none,onclick:clearAll,text:'Clear'}),
+    h('button',{class:'btn',type:'button',disabled:none,onclick:check,text:'Check'})));
+}
+
+function feedback(q){
+  var ok=run.lastOk;
+  var box=h('div',{class:'fb '+(ok?'good':'bad'),role:'status'});
+  box.append(h('strong',{text:ok?(run.streak>=3?'Correct. Streak of '+run.streak+'.':'Correct.'):'Not quite.'}));
+  if(!ok&&q.t==='bd') box.append(h('p',{class:'lbl',text:'Correct query'}),h('pre',{class:'code',text:q.tokens.join(' ')}));
+  box.append(h('p',{text:q.why}));
+  box.append(h('button',{class:'btn',id:'next',type:'button',onclick:next,text:(outOfHearts()||isLast())?'See result':'Next'}));
+  return box;
+}
+
+function grade(ok){
+  var q=run.qs[run.i];
+  run.answered=true; run.lastOk=ok;
+  if(ok){
+    run.streak++; run.maxStreak=Math.max(run.maxStreak,run.streak); run.correct++;
+    run.score+=100+25*Math.min(run.streak-1,4);
+  }else{
+    run.streak=0;
+    if(!store.practice) run.hearts--;
+    if(run.missed.indexOf(q)<0) run.missed.push(q);
+  }
+}
+function pickOpt(i){
+  if(!run||view!=='quiz'||run.answered) return;
+  var o=run.cur.opts[i]; if(!o) return;
+  run.cur.chosen=i; grade(o.ok); renderQuiz();
+}
+function place(id){ if(run.answered) return; run.cur.placed.push(id); renderQuiz(); }
+function unplace(id){ if(run.answered) return; run.cur.placed=run.cur.placed.filter(function(x){return x!==id;}); renderQuiz(); }
+function undo(){ if(run.answered||!run.cur.placed.length) return; run.cur.placed.pop(); renderQuiz(); }
+function clearAll(){ if(run.answered) return; run.cur.placed=[]; renderQuiz(); }
+function check(){
+  if(!run||view!=='quiz'||run.answered||!run.cur.placed.length) return;
+  var q=run.qs[run.i], c=run.cur;
+  var ans=c.placed.map(function(id){return c.bank.filter(function(b){return b.id===id;})[0].t;});
+  var ok=ans.length===q.tokens.length && ans.every(function(t,i){return t===q.tokens[i];});
+  grade(ok); renderQuiz();
+}
+function next(){
+  if(!run||view!=='quiz'||!run.answered) return;
+  if(outOfHearts()||isLast()){ finish(outOfHearts()); return; }
+  run.i++; prepare(); window.scrollTo(0,0);
+}
+
+/* ---------- blitz ---------- */
+function startBlitz(){
+  stopTimer();
+  run={def:BLITZ,blitz:true,qs:shuffle(BLITZ_ITEMS),i:0,score:0,streak:0,maxStreak:0,correct:0,wrong:0,missed:[],answered:false,picked:'',t0:Date.now(),dur:60000};
+  view='quiz'; renderBlitz();
+  timer=setInterval(tick,100);
+}
+function tick(){
+  if(!run||!run.blitz) return;
+  var left=Math.max(0,run.dur-(Date.now()-run.t0));
+  var bar=$('#tbar'); if(bar) bar.style.width=(left/run.dur*100)+'%';
+  var tl=$('#tleft'); if(tl) tl.textContent=Math.ceil(left/1000)+'s';
+  if(left<=0) finish(false);
+}
+function renderBlitz(){
+  var it=run.qs[run.i%run.qs.length], a=run.answered;
+  var cats=h('div',{class:'cats'},CATS.map(function(c,i){
+    var cls='cat'; if(a){ if(c.id===it.c) cls+=' good'; else if(c.id===run.picked) cls+=' bad'; }
+    return h('button',{class:cls,type:'button',disabled:a,onclick:function(){blitzPick(c.id);}},
+      h('i',{class:'k',text:String(i+1)}),h('b',{text:c.id}),h('span',{text:c.name}));
+  }));
+  var cat=CATS.filter(function(c){return c.id===it.c;})[0];
+  var left=Math.max(0,run.dur-(Date.now()-run.t0));
+  app.replaceChildren(
+    topbar(BLITZ.name),
+    h('div',{class:'hud'},
+      h('div',{class:'bar'},h('span',{id:'tbar',style:'width:'+(left/run.dur*100)+'%;transition:none'})),
+      h('div',{class:'hudrow'},
+        h('span',{id:'tleft',text:Math.ceil(left/1000)+'s'}),
+        h('span',{text:'Correct '+run.correct}),
+        run.streak>=2?h('span',{text:'Streak '+run.streak}):null,
+        h('span',{class:'score sp'},'Score ',h('b',{text:String(run.score)})))),
+    h('section',{class:'card'+(a&&run.picked!==it.c?' shake':'')},
+      h('p',{class:'prompt',text:'Which category is this?'}),
+      h('div',{class:'item',text:it.s}),
+      cats,
+      h('p',{class:'note',role:'status',text:a?cat.id+' ('+cat.name+') '+cat.note+'.':''}))
+  );
+}
+function blitzPick(id){
+  if(!run||!run.blitz||view!=='quiz'||run.answered) return;
+  var it=run.qs[run.i%run.qs.length], ok=id===it.c;
+  run.answered=true; run.picked=id;
+  if(ok){ run.streak++; run.maxStreak=Math.max(run.maxStreak,run.streak); run.correct++; run.score+=100+25*Math.min(run.streak-1,4); }
+  else { run.streak=0; run.wrong++; if(run.missed.indexOf(it)<0) run.missed.push(it); }
+  renderBlitz();
+  run.adv=setTimeout(function(){
+    if(!run||!run.blitz||view!=='quiz') return;
+    run.i++; run.answered=false; run.picked=''; renderBlitz();
+  },ok?350:1200);
+}
+
+/* ---------- result ---------- */
+function finish(out){
+  stopTimer(); view='result';
+  var b=!!run.blitz, st, title, answered;
+  if(b){
+    var c=run.correct; st=c>=14?3:c>=9?2:c>=4?1:0; title='Time!'; answered=run.correct+run.wrong;
+  }else{
+    answered=out?run.i+1:run.qs.length;
+    var acc=run.correct/run.qs.length;
+    st=out?0:acc>=.9?3:acc>=.7?2:1;
+    title=out?'Out of hearts':(run.def.boss?'Penthouse cleared':'Floor cleared');
+  }
+  if(run.review) title='Review done';
+  if(!run.review){
+    var prev=store.best[run.def.id]||{stars:0,score:0};
+    store.best[run.def.id]={stars:Math.max(prev.stars,st),score:Math.max(prev.score,run.score)};
+    save();
+  }
+  var missed=run.missed.slice();
+  var def=run.def, wasReview=run.review;
+  var again=function(){ begin(def); };
+  var review=function(){ startRun(def,missed,true); };
+  var list=missed.map(function(q){
+    if(b) return h('li',null,h('div',{class:'code',text:q.s}),h('small',{text:'Answer: '+q.c+' ('+CATS.filter(function(x){return x.id===q.c;})[0].name+')'}));
+    return h('li',null,
+      h('p',{text:q.q}),
+      q.code?h('pre',{class:'code',text:q.code}):null,
+      h('pre',{class:'code',text:q.t==='mc'?q.ok:q.tokens.join(' ')}),
+      h('small',{text:q.why}));
+  });
+  app.replaceChildren(
+    topbar(whereLabel(def)),
+    h('section',{class:'card result'},
+      h('h2',{text:title}),
+      wasReview?null:stars(st),
+      h('div',{class:'stats'},
+        h('div',{class:'stat'},h('b',{text:String(run.score)}),h('span',{text:'Score'})),
+        h('div',{class:'stat'},h('b',{text:b?String(run.correct):run.correct+' / '+answered}),h('span',{text:b?'Correct':'Correct answers'})),
+        h('div',{class:'stat'},h('b',{text:String(run.maxStreak)}),h('span',{text:'Best streak'}))),
+      missed.length?h('div',null,h('p',{class:'h3',text:b?'Missed in the blitz':'Review what you missed'}),h('ul',{class:'missed'},list)):h('p',{text:'No misses. Clean run.'}),
+      h('div',{class:'endactions'},
+        h('button',{class:'btn',type:'button',onclick:again,text:wasReview?'Play the floor again':'Try again'}),
+        (missed.length&&!b)?h('button',{class:'btn alt',type:'button',onclick:review,text:'Retry only the missed'}):null,
+        h('button',{class:'btn alt',type:'button',onclick:home,text:'Back to the tower'})))
+  );
+  window.scrollTo(0,0);
+}
+
+/* ---------- schema sheet ---------- */
+function buildSchema(){
+  var box=$('#schema-tables');
+  SCHEMA.forEach(function(t){
+    box.append(h('div',{class:'tbl'},h('h3',{text:t.t}),t.c.map(function(c){
+      return h('div',{class:'col'},h('span',{text:c[0]}),c[1]?h('i',{text:c[1]}):null);
+    })));
+  });
+}
+function openSchema(){ $('#schema').hidden=false; $('#schema-close').focus(); }
+function closeSchema(){ $('#schema').hidden=true; }
+$('#schema-close').addEventListener('click',closeSchema);
+$('#schema').addEventListener('click',function(e){ if(e.target===this) closeSchema(); });
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!$('#schema').hidden){ closeSchema(); return; }
+  if(!run||view!=='quiz'||!$('#schema').hidden) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var tag=e.target&&e.target.tagName, n=parseInt(e.key,10);
+  if(run.blitz){ if(n>=1&&n<=4) blitzPick(CATS[n-1].id); return; }
+  var q=run.qs[run.i];
+  if(q.t==='mc'&&!run.answered&&n>=1&&n<=4){ pickOpt(n-1); return; }
+  if(e.key==='Enter'&&tag!=='BUTTON'){
+    if(run.answered) next(); else if(q.t==='bd') check();
+  }
+  if(e.key==='Backspace'&&q.t==='bd'&&!run.answered){ e.preventDefault(); undo(); }
+});
+
+buildSchema();
+home();
+})();
+</script>
+
+</html>
